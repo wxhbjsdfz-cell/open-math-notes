@@ -1,0 +1,245 @@
+\def\PaperTitle{Finite matrix trees for primitive Pythagorean tuples}
+\def\RunningTitle{Primitive Pythagorean tuples}
+\input{layout.tex}
+\begin{document}
+\heading{Finite matrix trees for primitive Pythagorean tuples}
+\key{Abstract.} For every $n\ge3$ we construct a rooted tree of primitive Pythagorean $n$-tuples. A finite list of integer matrices and local tests determines all children. After finitely many exceptional edges, height increases strictly. The minimum number of edges that have to change the quadratic form by a scale factor is the number of positive definite unimodular integral lattices of rank $n-2$ up to isometry, minus one. We also prove an obstruction if every matrix must act at every vertex on the full ordered positive set.
+
+\sect{1 \quad What counts as a tree?}
+The question posted in 2011 at Open Problem Garden [1] asks for a linear transformation construction. Cass and Arpaia [2] studied matrix generation. Rushall, Guttierez and McCarty [3] gave a tree for quadruples and asked for a complete tree for quintuples. We specify both the representatives and the rule for applying matrices.
+
+Write $d=n-1$ and $X=(x,t)$ with $x\in\ZZ^d$, $t>0$. Use
+\[
+ J=\diag(1,\ldots,1,-1),\qquad \pair X Y=X^\TT JY,\qquad
+ Q(X)=\pair X X=\norm{x}^2-t^2.                                      \tag{1}
+\]
+Here $\norm{\cdot}$ denotes Euclidean length. A vertex has $Q(X)=0$ and gcd one. Its height is $t$. Our two basic sets have $x_1\ge\cdots\ge x_d>0$ or $x_1\ge\cdots\ge x_d\ge0$. Equal legs are allowed. We call these the positive and the closed conventions.
+
+\key{Theorem 1.} In either convention the following construction terminates for each fixed $n$. It outputs a root, finitely many nonsingular integer matrices satisfying $A^\TT JA=cJ$ with integral $c>0$, and tests selecting the outgoing edges. Each edge sends $X$ to $AX$ exactly, without division. Every vertex occurs once. Only finitely many edges fail to increase height strictly. Exactly $s-1$ edges have $c>1$, where $s$ is the class number in the abstract. This is optimal among trees using integral similitudes.
+
+The tests need no record of previously generated vertices. On the basic sets they use linear comparisons and a finite list of exceptional tuples. Section 9 adds other coordinate orders and signs, and gives a second positive construction. Section 10 treats the stronger, unconditional reading. Section 2 gives a small example independent of the general proof.
+
+\key{The central difficulty.} A height reduction can turn a positive leg into zero. Simply dropping such moves can leave infinitely many apparent exceptions. We construct a finite collection of reductions that still works with every zero output forbidden. The proof uses compactness to show the search will terminate, while the stopping test itself uses exact rational arithmetic.
+
+\newpage
+\sect{2 \quad Four tests suffice for positive quintuples}
+Let $a\ge b\ge c\ge d>0$ and $t^2=a^2+b^2+c^2+d^2$. Here $d$ temporarily denotes a leg. Try the following ordered lists until one works.
+\[
+            (a,b,c,d),\quad(a,b,d,c),\quad(a,b,-d,c),\quad(b,c,d,a).
+                                                                         \tag{2}
+\]
+For a list $(i,j,k,l)$ put $m=i+j+k-t$. It works when $m>0$ and none of $i+j,i+k,j+k$ equals $t$. Replace the tuple by
+\[
+          (i-m,\ j-m,\ k-m,\ l,\ t-m)                                \tag{3}
+\]
+and sort the absolute values of the legs in decreasing order. Formula (3) is the reflection in $(1,1,1,0,1)$ of norm two. It preserves $Q$ and the gcd. Its time coordinate is positive since $i+j+k\le\sqrt3\,t$. Signs and permutations are themselves integral isometries. Every parent is lower.
+
+\key{Why the tests cover.} Both $a+b+c$ and $a+b+d$ exceed $t$, by squaring and using $2ab>c^2$. If $a+b=t$ then $2ab=c^2+d^2\le2b^2\le2ab$, forcing all legs equal. Primitivity gives precisely the root $(1,1,1,1,2)$.
+
+Elsewhere, failure of the first two tests requires $t\in\{a+c,b+c\}$ and $t\in\{a+d,b+d\}$. If $c>d$, the only possibility is $a+d=b+c=t$. Substitution gives $(b-d)^2+(c-d)^2=0$, impossible. Thus $c=d$. The option $b+c=t$ gives $(a-c)^2+2c(a-b)=0$, again forcing the root. Hence $t=a+c$, $a>b$ and $b^2+c^2=2ac$.
+
+Now the third test works if $b>2c$. Otherwise $2ac\le2bc+c^2<2c(b+c)$, so $a<b+c$ and the fourth test works. Its pair sums are strictly less than $t$. Reversing the selected moves, as in Section 5, gives the tree. For example,
+\[
+   (1,1,1,1,2)\ \longrightarrow\ (4,2,2,1,5)\
+      \longrightarrow\ (8,3,2,2,9).
+\]
+Each of the four tests is actually reached in this order.
+\input{cases.tex}
+
+With zero legs allowed, just use the first list and permit zero outputs. Except at $(1,0,0,0,1)$ we have $b>0$, so $2ab>c^2$ still holds. These two constructions give the quintuple tree requested in [3, p.~23]. Both descent proofs and the unique path assertion are verified in \texttt{Five.lean}.
+
+\newpage
+\sect{3 \quad Finding reductions near rational directions}
+Return to $d=n-1$. Let $\GP$ be the integral isometries of (1) preserving the future cone. They are unimodular since $A^{-1}=JA^\TT J$. Write $Y=(y,1)$ for a real direction. We also consider points with $\norm y>1$, where the only comparison we need is $(AY)_t<1$. For a null $Y$ the output time is automatically positive.
+
+For a future integral null vector $p=(p',h)$ and a nonzero $u=(u',0)$ with $\pair p u=0$ and even norm, put $\alpha=-\pair p X$. Use the integral transvections
+\[
+ U_k X=X+k\alpha u+
+     \left(k\pair u X +\tfrac12 k^2\alpha Q(u)\right)p,
+                 \qquad k\in\ZZ .                                  \tag{4}
+\]
+Expansion gives $Q(U_k X)=Q(X)$ and $U_{-k}U_k=I$. Allowing real $k$ connects them to the identity, so they preserve the future cone.
+
+\key{Exterior points.} For $\norm y>1$ choose a rational unit vector $r=p'/h$ with every entry nonzero and $r\cdot y>1$. Such vectors are dense on the sphere by rational stereographic parametrization. Take any admissible $u$, available since $d\ge2$. Then $\alpha=h(1-r\cdot y)<0$ at $Y$. For large $k$, $(U_kY)_t<1$, and all spatial coordinates are nonzero by their quadratic leading terms. These strict conditions hold on an open neighborhood.
+
+\key{Rational unit points.} Fix $r=p'/h$ of length one, possibly with zero entries. Choose finitely many $u'$ as above, spanning $r^\perp$ and closed under negation. For some $\delta>0$, each $w\perp r$ admits a choice with $u'\cdot w\le-\delta\norm w$. This follows by compactness on the tangent unit sphere.
+
+Write $y=\lambda r+w$, $w\perp r$. For $\norm y\ge1$ near $r$ with $\lambda<1$ we have $1-\lambda\le\norm w^2$. Therefore, with the chosen $u$, for every $1\le k\le 2d+1$,
+\[
+ \frac{(U_kY)_t-1}{kh}
+ = u'\cdot w+\tfrac12 k h(1-\lambda)Q(u)<0                            \tag{5}
+\]
+when $y$ is sufficiently near $r$ but distinct from it. For $\lambda\ge1$ the same strict inequality holds directly, including $w=0$ and $\lambda>1$. The whole finite range of powers will let us avoid zero rows on a cell.
+
+\newpage
+\sect{4 \quad An irrational direction can be contracted arbitrarily}
+\key{Lemma 2.} If $\norm y=1$ and $y$ is not rational, then $\inf_{A\in\GP}(AY)_t=0$. Moreover there is a strict decrease with all output legs nonzero.
+
+\key{Proof.} In the plane spanned by $(y,0)$ and the time axis let $B_s$ have diagonal entries $\cosh s$ and off-diagonal entries $-\sinh s$. It fixes the orthogonal spatial complement. Then $B_s^\TT J B_s=J$, $\det B_s=1$, and $B_sY=e^{-s}Y$.
+
+There are arbitrarily large $s$ for which every nonzero vector of $B_s\ZZ^n$ has Euclidean length at least one. Indeed, any shorter vector comes from an integral null vector since $|Q(z)|\le\norm{B_s z}^2$. Two shorter vectors have mutual Lorentz product of absolute value less than one, hence zero by integrality. Orthogonal real null vectors are proportional, by equality in Cauchy--Schwarz. Thus at most one primitive line is short at any time.
+
+For each line the times when it is short form an open set. These sets are disjoint. No one line stays short on a tail, since for a fixed nonzero integral null vector $(a,t)$ the growing component is proportional to $e^s(t-y\cdot a)$, with $t-y\cdot a\ne0$ by irrationality. A connected tail cannot be covered by these disjoint open sets.
+
+\key{A bounded basis.} A covolume-one Euclidean lattice of minimum length at least one has a basis bounded in terms of $n$. Choose successively a shortest nonzero vector in the orthogonal projection off the preceding vectors. Each is primitive in that projected lattice, hence extends to a basis there. Lifting preserves primitivity of the partial basis, so the next projection is again a lattice. Reduce the Gram--Schmidt coefficients of each lift to $[-1/2,1/2]$, working backwards. The orthogonal lengths satisfy
+\[
+       \ell_1\ge1,\qquad \ell_{i+1}^2+\ell_i^2/4\ge\ell_i^2,
+           \qquad \prod_i\ell_i=1 .
+\]
+The middle bound follows by testing the next lift in the preceding projection. Thus all lengths are bounded above and away from zero, as are the singular values of the basis matrix.
+
+Take such bases $C_j=B_{s_j}V_j$ with $s_j\to\infty$, $V_j\in{\rm GL}_n(\ZZ)$. The matrices $C_j^\TT J C_j=V_j^\TT J V_j$ are bounded and integral. Pass to a constant subsequence. Then $\pm V_1V_j^{-1}$ with the future sign lies in $\GP$ and sends $Y$ to $\pm e^{-s_j}V_1 C_j^{-1}Y\to0$. Postcompose with one of the fixed maps (4) for $k=0,\ldots,2d$, with $p'$ strictly positive. The image before postcomposition has irrational direction, so $\alpha\ne0$. Each leg excludes at most two values of $k$, and for large $j$ all choices still decrease time. \fin
+\newpage
+\sect{5 \quad A finite algorithm with an exact stopping test}
+Work in the simplex $1\ge y_1\ge\cdots\ge y_d\ge0$. A cell $P$ is a closed rational polytope in this simplex. In the positive convention discard cells entirely in $y_d=0$. The following procedure starts with the whole simplex.
+
+\key{Stop.} If every vertex of $P$ lies in the closed unit ball, strict convexity implies that every point of $P$ on the sphere is a vertex. Record its rational unit vertices. We can also stop on a segment by solving a quadratic and recording the rational solutions. A further sufficient test is that all pairs of homogeneous vertices, including equal pairs, have nonnegative Lorentz product. Then a null combination with nonnegative coefficients can use only mutually orthogonal null rays, hence just one ray.
+
+\key{Cut.} Otherwise take a vertex $y$ with $\norm y>1$. Enumerate $\GP$ in increasing order of its last diagonal entry and take the first $A$ with $(AY)_t<1$. In the positive convention also require that no spatial coordinate of $A(z,1)$ vanish identically on $P$. Record $A$. Recurse on the intersection of $P$ with $(A(z,1))_t\ge1$ and, separately in the positive convention, on each section where an output leg vanishes. These cells cover every failure of the reduction.
+
+To implement a cut, retain old vertices on the required side and add intersections along edges with endpoints of opposite sign. Indeed a new vertex in the relative interior of an old face of dimension $k$ needs $k\le1$, since a single cut lowers its local dimension by at most one. This argument also applies to sections by equalities.
+
+\key{Termination.} Cover the compact part of the simplex with $\norm y\ge1$ by the neighborhoods from Sections 3 and 4. At an irrational unit point the strict nonzero reduction persists nearby. At a rational center every distinct exterior point has the decreasing powers (5). For a positive cell fix \emph{any} $z\in P$ with $z_d>0$. At $k=0$ all legs of $U_k(z,1)$ are positive. Each leg excludes at most two values, hence some decreasing power works for the nonvanishing test on $P$. Here $z$ can differ from the exterior vertex.
+
+A finite subcover now bounds the search index uniformly. Each matrix is ineligible on all its descendant cells, by a height constraint or an identically zero row. Thus branch length is bounded and the finitely branching procedure terminates. Optional finite lists of preferred cuts change only the bound.
+
+\key{Parent rule.} Retain the distinct matrices in discovery order. Test them on $X$ for strict descent and the required support. For the first success set the parent to $\sn(AX)$, sorting the absolute values of the legs. The only possible exceptions are the recorded directions, each giving a unique primitive tuple. Filter these by the final list to obtain exactly the terminal set $E$. To generate children of $Z$, try $A^{-1}SZ$ for all signed leg permutations $S$, check the domain and the selected reverse move, and retain distinct results. Section 8 supplies the remaining edges.
+
+\newpage
+\sect{6 \quad When can two terminals be joined by an isometry?}
+Call $r$ \emph{characteristic} if $\pair r x\equiv Q(x)\pmod2$ for every integral $x$. This means every coordinate of $r$ is odd. Write $\kappa=1$ in this case and $0$ otherwise.
+
+\key{Partners.} For a primitive future null vector $r$, choose an integral $w$ with $\pair r w=-1$ by Bézout. If $r$ is characteristic, $Q(w)$ is odd. Otherwise, if $Q(w)$ is odd, choose a coordinate vector $e$ with $\pair r e$ even. The vector $e+\pair r e w$ is orthogonal to $r$ and has odd norm. Adding it to $w$ flips the parity. Finally add $(Q(w)-\kappa)r/2$ to $w$. We now have $Q(w)=\kappa$.
+
+The plane spanned by $r,w$ has Gram determinant $-1$, so integral orthogonal projection splits the lattice as
+\[
+      \ZZ^n=(\ZZ r+\ZZ w)\perp K_r,\qquad
+      K_r\simeq (r^\perp\cap\ZZ^n)/\ZZ r .                            \tag{6}
+\]
+The complement is positive definite, integral and unimodular of rank $n-2$. It is even precisely when $r$ is characteristic. In the other case the plane is even, while the total lattice is odd.
+
+\key{Orbit criterion.} Two rays are equivalent under $\GP$ precisely when the two complements are isometric. Necessity follows from the quotient. Conversely the complements determine $\kappa$. Match the partners and the two null vectors and extend by the given isometry. The result sends a future ray to a future ray, hence preserves the future cone.
+
+The test is finite. Compute integral bases by the Euclidean algorithm. For each member of one basis enumerate vectors of the same norm in the other lattice, a finite ellipsoid search. Match every pairwise product. Equality of Gram determinants forces the image to have index one. This also constructs the matrix.
+
+\key{Counting orbits.} Every positive definite unimodular integral lattice $K$ of rank $n-2$ occurs. The odd indefinite unimodular lattice $K\perp\diag(1,-1)$ is isometric to (1) by the classification theorem [4, Thm.~1.2]. The ray of $(1,1)$ in that plane has quotient $K$. Signs and permutations give a closed representative. Section 9 gives a positive representative in the same orbit. This use of classification identifies $s$ with the familiar lattice count [5]. The tree algorithm itself only needs (6).
+
+\newpage
+\sect{7 \quad Integral links between different orbits}
+\key{Lemma 3.} For two primitive future null vectors $r,v$, there is an integral similitude $M$ with $Mr=v$ unless $r$ is characteristic and $v$ is ordinary, meaning noncharacteristic. In that case there is none.
+
+\key{Obstruction.} If $M^\TT JM=cJ$ with $c>0$, then $M^*=JM^\TT J$ is also an integral similitude with multiplier $c$. An ordinary $v$ has an integral null partner $z$ by Section 6. Then $M^*z$ would be null with $\pair r {M^*z}=\pair v z=-1$, impossible for characteristic $r$.
+
+\key{Construction.} Use the identity for $r=v$. Otherwise start with $S=I$. When $r,v$ are both characteristic, $-\pair r v$ is even. Flip the first spatial sign of $r$ if necessary to arrange $m=-\pair {Sr} v\equiv2\pmod4$, since a flip changes this number by twice an odd integer. In the ordinary source case simply take $m=-\pair r v$. We have $m>0$ because distinct future primitive rays have negative mutual product.
+
+Put $f=Sr-v$. As $Q(f)=2m$, the rational isometry
+\[
+         R x=Sx-\frac{\pair f {Sx}}m f
+               \quad\text{satisfies}\quad Rr=v .
+\]
+Set $D=m$ for an ordinary source and $D=m/2$ for a characteristic source. In the latter case $D$ is odd and $f$ is entrywise even. In both cases $H=DR$ is integral.
+
+With the partner $w$ from Section 6 let $w_0=w+\kappa r/2$. It is null and $\pair r {w_0}=-1$. Write $a=-\pair {w_0}x$, $b=-\pair r x$ and set
+\[
+            Mx=Hx+(1-D)a v+(D-1)b H w_0 .                            \tag{7}
+\]
+Indeed $x=ar+bw_0+l$ with $l$ orthogonal to the plane, and
+\[
+                Mx= a v+D^2 b Rw_0+D Rl .
+\]
+This proves $Mr=v$ and $Q(Mx)=D^2Q(x)$. In (7), $b$ is integral. The only possible halves in $a,Hw_0$ arise for a characteristic source, when $D-1$ is even. Thus $M$ is integral and nonsingular. In particular the link takes the source to the target with no common factor to remove. \fin
+
+\newpage
+\sect{8 \quad Completing the tree and matching the lower bound}
+All nonterminal parent moves decrease a positive integer, so they end at a vertex of $E$. Their inverses are integral isometries. Hence $E$ meets every orbit present in the chosen convention.
+
+Partition $E$ by (6). Within each part, choose a terminal of least height, breaking ties lexicographically, and send it to every other terminal of the part by an isometry. Among ordinary representatives take one of least height as the root. Such a representative exists. The axis $(1,0,\ldots,0,1)$ is ordinary, and the isometry in Section 9 moves it into the positive set.
+
+\key{Joining the representatives.} Use (7) from the root to every other ordinary representative. If characteristic representatives occur, also join the root to a least-height one of them. Join that one to the remaining characteristic representatives by (7). All these links are oriented from parent to child.
+
+These finite links form a tree on $E$. Appending the other edges from Section 5 therefore gives a connected tree with a unique path to every vertex. No global duplicate table is needed. The new links are used only at the specified sources. Sorting and taking absolute values in a reduction amount to a signed permutation. Incorporating it into the inverse matrix shows that every forward edge is one of finitely many integral linear maps.
+
+\key{Optimality.} The $s$ orbits require at least $s-1$ edges between distinct orbits in any connected construction. A multiplier-one matrix is a unimodular isometry and cannot cross. Our only crossings are precisely the $s-1$ chosen links. This proves Theorem 1.
+
+In the two basic conventions at most one edge decreases height in the forward direction. Such a decrease is necessary exactly when the minimum height of a characteristic vertex is below that of every ordinary vertex. Indeed a root reaching both types must be ordinary by Lemma 3. Minimizing over an orbit gives the same height as minimizing over its terminals, by strict descent.
+
+\key{The first exception.} For $n=10$ in the positive convention, the all-ones spatial vector at height three is characteristic. Heights four and five would require increasing the sum of nine unit squares by $7$ and $16$, respectively. The increments for each leg are $0,3,8,15,\ldots$. Seven is impossible and sixteen requires two increments of eight, keeping all entries odd. The ordinary root and characteristic representative selected by the program give the link
+\[
+          (3,3,3,2,1,1,1,1,1,6)\ \longrightarrow\
+          (1,1,1,1,1,1,1,1,1,3),\qquad c=4 .
+\]
+\newpage
+\sect{9 \quad An alternative positive tree and other representatives}
+Here is a useful way of converting a closed tree into a positive one. It also proves that the same orbits occur. Put $p=(1,0,\ldots,0,1)$ and
+\[
+ u=(0,2d,2d-2,\ldots,4,0),\qquad F(x,t)=U_1(-x,t)                    \tag{8}
+\]
+using (4), with $u_2=4$ for $d=2$. Let $\alpha=t+x_1$. For $X$ in the closed chamber write $FX=(x',t')$. Then
+\[
+ x'_i=\alpha u_i-x_i\ (2\le i\le d),\qquad
+ x'_1=-x_1-\sum_{i=2}^d u_i x_i+\tfrac12\alpha Q(u),\qquad
+ t'=x'_1+\alpha .
+\]
+Since $x_i\le\alpha/2$ and $Q(u)\ge4\sum_{i=2}^d u_i$, the first leg is greater than $\alpha u_2$. The rest are strictly decreasing and positive. In particular $t'>2t$. Thus $F$ is an injective integral isometry from the closed set into its positive subset.
+
+Let $Z$ be the zero-leg set and put
+\[
+       B=\bigcup_{j\ge0}F^j Z,\qquad
+       f(X)=\begin{cases}FX&X\in B,\\ X&X\notin B.\end{cases}          \tag{9}
+\]
+The levels in this union are disjoint by injectivity and $F(X)\notin Z$. The map advances each chain by one place and fixes everything else. It is a bijection onto the positive set. Membership in $B$ is decided by iterating $F^{-1}$ until a zero leg occurs or the closed chamber is left. Each valid inverse step more than halves height.
+
+Transport a closed edge $X\mapsto Y=AX$ to $f(X)\mapsto f(Y)$ with matrix $F^{\epsilon(Y)}AF^{-\epsilon(X)}$, where $\epsilon$ is the indicator of $B$. This uses at most four matrices per old label and keeps every multiplier. The transported tree need not preserve the height behavior of the direct tree. It is often easier to compute. For triples, replacing $u_2$ by any $2j$, $j\ge2$, gives distinct positive trees with roots $(4j^2-1,4j,4j^2+1)$.
+
+\key{Order and signs.} To represent every order of the legs, attach each other distinct permutation to its sorted representative as a leaf by a permutation matrix. The same construction allows every independent sign, including the sign of time if desired. Ties and zeros are counted only once. These edges preserve height in absolute value and do not change the optimal crossing count.
+
+\newpage
+\sect{10 \quad Why unrestricted branching fails on all ordered tuples}
+\key{Theorem 4.} Use every ordered positive primitive tuple, including every leg order, as a separate vertex. There is no single-root tree in which the same finite list of real matrices is applied at every vertex and the resulting words give all vertices exactly once. Here the output is taken literally, without reordering, sign correction or rescaling. Parity-selected triples and trees with tests fall outside these hypotheses.
+
+\key{Proof.} Let $D$ be the part of the unit sphere with all coordinates positive. Its rational directions correspond bijectively to the vertices, by clearing denominators and making the gcd one. They are dense and span $\RR^n$ after adjoining the time coordinate $1$. Each proposed matrix $M$ is rational because it maps a basis of integral vertices to integral vertices. Also $Q(M(y,1))=0$ throughout $D$. A polynomial vanishing on this patch vanishes on the sphere, by rational stereographic substitution. Comparing opposite unit vectors, coordinate vectors and their normalized pairwise sums gives $M^\TT JM=cJ$.
+
+For $c=0$ the image is totally isotropic of dimension at most one and cannot give distinct primitive children. Thus $M$ is invertible, and $c>0$ by signature. It acts projectively as a homeomorphism of the sphere, preserving the future cone. The image $D_M$ is open and contained in $D$ by density. Every rational direction in it is reached because the preimage is rational and the output is primitive.
+
+Distinct images are disjoint, since an open intersection would contain a rational point. No image contains the root direction. Every relative boundary point of $D_M$ inside $D$ belongs to no image, by openness and disjointness. For $d\ge3$ such a point would give an open patch of a transformed boundary face inside $D$, containing infinitely many rational directions. Indeed the faces come from setting one coordinate to zero, and their relative interiors are dense in the boundary. This contradicts coverage with only the root missing. Hence $D_M$ is both open and closed in connected $D$, also impossible.
+
+For $d=2$ the two endpoints are rational. Consequently the images must be exactly the two intervals separated by the root. We next show that each endpoint vector $e$ with time one maps to a primitive integral vector. To see this, choose an interior primitive $p$ in (4). Then $U_k e$ is positive primitive for all large $k$, by its leading term. For any positive integer $N$, choose $k$ divisible by $N$ times a common denominator of $M$. Thus $M U_k e-Me$ is integral and divisible by $N$. Taking $N=1$ proves integrality of $Me$, and arbitrary primes prove primitivity.
+
+Write the root as $(a,b,t)$. The endpoints have mutual product $-1$. Taking products of their images gives the two multipliers $t-a,t-b$. Each must be a rational square since $\det(M)^2=c^3$. Their product is $(a+b-t)^2/2$, a nonzero nonsquare. \fin
+
+\newpage
+\sect{11 \quad Computing the list and testing the certificates}
+To enumerate $\GP$ up to signed permutations of the output legs, write the last row as $(-a,h)$ with $\norm a^2=h^2-1$ and $h\ge1$. The perpendicular to this row is positive definite. Its integral unit vectors from different unoriented lines are orthogonal by integrality and strict Cauchy--Schwarz. Exactly $d$ such lines are needed. For a row $(z,-b)$ choose $b\ge0$. Then
+\[
+     z\cdot a=bh,\qquad
+     \norm{z-(b/h)a}^2=1-b^2/h^2 .
+\]
+This forces $b<h$ and for $b>0$ each entry is either a floor or a ceiling. When $b=0$ use spatial unit vectors. We try both signs and all input permutations, pruning by the rearrangement inequality. The implementation sometimes tries previously successful rows or small reflections first. It checks the rows anew. The proof of termination uses only an exhaustive fallback.
+
+\key{Selected runs.} Here $m$ counts reduction matrices before signed permutations. $H$ is the largest last diagonal entry. $e$ counts terminals and $s$ counts orbits. A dash denotes a run omitted from the table.
+\input{table.tex}
+
+The catalog contains the full matrices for both conventions through $n=10$ and the closed convention through $n=20$. A second program verifies the coverage by clipping homogeneous cones, using exact ranks of tight inequalities for the edges. It verifies every matrix, terminal link and path of terminal links. Thus the finite certificates establish coverage at \emph{all} heights in those runs. The orbit counts agree with [5] at indices $n-2$. In these dimensions the count of norm-one vectors and the sizes of connected components on norm-two vectors, adjacent for nonzero inner product, separate the computed representatives.
+
+Separately, direct enumeration through height $100$ for quintuples gives $5\,568$ positive and $5\,932$ closed sorted tuples. The two children of the positive root are $(4,2,2,1,5)$ and $(4,4,4,1,7)$. See the code and verification notes for all cutoffs.
+
+\newpage
+\sect{12 \quad Reproducibility and scope}
+\key{How to run.} From this problem's directory, use Python 3.10 or newer. The following examples respectively print the children of the positive quintuple root, a path in that tree, and the data for the closed tree at length ten.
+\begin{verbatim}
+python3 code/tree.py children 1 1 1 1 2
+python3 code/tree.py path 8 3 2 2 9
+python3 code/tree.py --mode closed data 10
+python3 tests/check.py
+python3 tests/certify.py
+sh formal/verify.sh --replay
+\end{verbatim}
+The last command additionally needs the standard Lean 4.33.1 distribution. The kernel checks cover Section 2 for the two conventions, including preservation of primitivity, the parent rule and the unique simple path. The all-dimensional argument, orbit optimality and Theorem 4 are mathematical proofs in this paper. Neither those arguments nor the Python implementation are formalized in Lean.
+
+The construction is a termination result. Polyhedral cutting, lattice isometry tests and signed permutations can all be expensive. The closed construction followed by (9) is an option for larger dimensions. For instance, use \texttt{--mode shift root 12} to find the root of the transported positive tree. No polynomial runtime is asserted.
+
+\sect{Sources}
+\input{refs.tex}
+
+\key{Status.} This preprint was generated with OpenAI Codex. The claims are open to verification and correction. No historical priority, peer review or endorsement by the cited sites is claimed.
+\end{document}
