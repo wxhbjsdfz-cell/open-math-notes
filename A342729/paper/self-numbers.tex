@@ -1,0 +1,140 @@
+\def\PaperTitle{Self numbers in negative bases}
+\def\RunningTitle{Self numbers in negative bases}
+\def\Seq{A342729}
+\input{layout.tex}
+\begin{document}
+\heading{Self numbers in negative bases}
+\key{Abstract.} In base $i-1$, the positive integers with no generator have natural density $3/20$. Apart from 1 and 3 they come in triples of common difference two. This answers the question in OEIS A342729 [1]. We give a block decomposition for every integer radix $-b\le-2$, determine the sharp logarithmic order of the counting error for even $b$, and prove a normal limit law for that error.
+
+\sect{1 \quad Two descriptions of the question}
+Let $s_b(k)$ be the sum of the digits of $k$ in radix $-b$, with digits $0,\ldots,b-1$. We put $s_b(0)=0$. A positive integer $n$ is \emph{self} if no $k\ge0$ satisfies $n=k+s_b(k)$. Write $H_b(N)$ for the number of self integers in $[1,N]$.
+
+Set $\beta=i-1$. Then $\beta^4=-4$ and $\beta^3+\beta^2=2$. The base $-4$ digits $0,1,2,3$ can therefore be replaced respectively by the four-bit blocks
+\[
+ 0000,\qquad 0001,\qquad 1100,\qquad 1101
+\]
+in base $\beta$, most significant bit first [2,3]. Each block has weight equal to the digit. The low bit of $x+iy$ is forced by the parity of $x+y$, since divisibility by $\beta$ is equivalent to $x\equiv y\pmod 2$. Removing equal low bits and dividing by $\beta$ proves uniqueness up to leading zeros. Thus $H_4$ counts precisely the sequence in [1].
+
+\key{Theorem 1.} For odd $b$ the self numbers are exactly the positive odd integers. For all $b$, write $s=s_b$ and set
+\[
+ C_m=b^2m+s(m),\qquad B_m=C_m+b,\qquad
+ J_m=\frac{bm+s(m)}{b+1}\qquad (m\ge0).
+\]
+Suppose now that $b$ is even. The initial self numbers through $B_0=b$ are $1,3,\ldots,b-1$. In $(B_m,B_{m+1}]$ the list is empty if $s(m+1)-s(m)=-b$. Otherwise the difference is $1$ and the list is
+\[
+ B_m+1,\ B_m+3,\ \ldots,\ B_m+2b-3 .
+\]
+Consequently
+\[
+ H_b(B_m)=b/2+(b-1)J_m,\qquad
+ H_b(N)=\frac{b-1}{b(b+1)}N+O_b(\log(N+2)).                 \tag{1}
+\]
+For $b=4$ this gives the density $3/20$. The first four nonempty triples are
+$(5,7,9)$, $(22,24,26)$, $(39,41,43)$ and $(56,58,60)$.
+
+\newpage
+\sect{2 \quad Proof by pairs of digits}
+\key{Carries.} Repeatedly take the residue $d\in[0,b-1]$ and replace $k$ by $(d-k)/b$. The absolute value decreases for $|k|>1$, and $-1$ goes to $1$ and then to $0$. This gives a unique expansion with arbitrary leading zeros. To add one, skip each trailing pair whose low digit is $b-1$ and whose high digit is $0$. Such a pair becomes $(0,b-1)$ in low-to-high order and passes a carry of $+1$ to the next pair, leaving the digit sum unchanged.
+
+After the skipped pairs, either the next digit increases by one, or it changes from $b-1$ to zero and the following positive digit decreases by one. Hence the two possible changes are $+1$ and $-b$. If there are $j$ rises in the first $m$ steps then $s(m)=j-b(m-j)$, so $j=J_m$. The gaps between centres are $b^2+1$ and $b^2-b$.
+
+\key{The image of a block.} Split the last two digits from the rest, writing
+\[
+ k=b^2m-ba+d,\qquad k+s(k)=C_m-(b-1)a+2d,
+ \qquad 0\le a,d<b.                                        \tag{2}
+\]
+For $k\ge0$ the quotient $m$ is nonnegative. All pairs are allowed for $m\ge1$, and $m=0$ permits exactly $a=0$. Write $[u,v]_2=\{u,u+2,\ldots,v\}$ for endpoints of the same parity. For positive $m$ the offsets from $C_m$ fill
+\[
+\begin{array}{ll}
+ b\text{ odd}   & [-(b-1)^2,\,2(b-1)]_2,\\[2pt]
+ b\text{ even}  & [-(b-2)(b-1),\,2(b-1)]_2\ \cup\
+                    [-(b-1)^2,\,b-1]_2 .
+\end{array}
+\]
+Indeed each fixed $a$ produces a step-two progression. For odd $b$, consecutive progressions overlap. For even $b$, the progressions for $a$ and $a+2$ meet at an endpoint. The initial block always supplies $[0,2(b-1)]_2$.
+
+\key{Joining blocks.} If $b$ is odd, all centres are even, and the next block starts at most $2b$ beyond the current centre. This covers every nonnegative even integer and no odd one. If $b$ is even, the following table gives the first offset of each parity in the next block, measured from $C_m$.
+\[
+\begin{array}{c|cc}
+ C_{m+1}-C_m & \text{first odd} & \text{first even}\\ \hline
+ b^2+1 & 3b-1 & 2b\\
+ b^2-b & b-1 & 2b-2
+\end{array}
+\]
+The first row reverses the two local parities because its gap is odd. Since the initial gap is long, the only self numbers through $b$ are the initial odds.
+
+
+\key{\lang{原题的第一次长间距}{The first long gap for $b=4$.}}\quad
+\lang{表中横线表示没有生成元，其余各列列出一个生成元。}{A dash marks a self number. Other columns give one generator.}
+\begin{center}
+\begin{tabular}{@{}c*{9}{c}@{}}
+\toprule
+$n$ & \key{5} & 6 & \key{7} & 8 & \key{9} & 10 & 11 & 12 & 13\\
+$k$ & --- & 3 & --- & 4 & --- & 5 & 8 & 6 & 9\\
+\bottomrule
+\end{tabular}
+\end{center}
+\lang{相比之下，$s(7)=7$，$s(8)=3$，所以 $C_7=119$，$C_8=131$。两组只差 12，区间 $(123,135]$ 内没有自数。}{Later $s(7)=7$ and $s(8)=3$, so $C_7=119$ and $C_8=131$. This gap is only 12 and $(123,135]$ contains no self number.}
+
+\newpage
+\sect{3 \quad Counting the holes and their fluctuations}
+For $m\ge1$ the current block ends at offsets $b-1$ and $2b-2$ for odd and even offsets, respectively. At a short gap the two sides overlap or meet. At a long gap the only missing offsets above $b$ are the odds $b+1,\ldots,3b-3$. The next block covers both parities up to its own cutoff $B_{m+1}$. No earlier block reaches beyond $C_m$ since $2b-2\le b^2-b$. No later block fills a long-gap hole, since even the left endpoints increase with the centres. These comparisons apply also to $m=0$ above $b$. This proves the list and the exact count in (1).
+
+For even $b$, put $\rho=(b-1)/(b(b+1))$ and $\kappa=(b-1)^2/(b(b+1))$. For $B_m\le N<B_{m+1}$ we have
+\[
+ D(N):=H_b(N)-\rho N=\kappa s(m)+O_b(1).                    \tag{3}
+\]
+Indeed $H_b(N)-H_b(B_m)\le b-1$ and $N-B_m\le b^2$. A positive integer with highest nonzero digit at position $r$ has even $r$, and lies between $(b^r+b)/(b+1)$ and $b^{r+1}$. The lower bound follows by subtracting all possible odd powers, each with coefficient $b-1$, from $b^r$. Thus $s(m)\le(b-1)\log_b m+O_b(1)$ for $m\ge1$, proving (1). \fin
+
+
+\key{\lang{原题的精确误差}{Exact error for the original question.}}\quad
+\lang{取 $b=4$，写成 $N=B_m+u$，其中 $0\le u<B_{m+1}-B_m$。从式 (1) 得到}{For $b=4$ write $N=B_m+u$, $0\le u<B_{m+1}-B_m$. Equation (1) gives}
+\[
+ 20H_4(N)-3N=28+9s(m)-3u+
+ 20\cdot\ind_{\{s(m+1)>s(m)\}}\min\{3,\lfloor(u+1)/2\rfloor\}.
+\]
+\lang{右边介于 $0$ 和 $9s(m)+73$ 之间。下降时用 $s(m)\ge4$，上升时分别考察 $u=0,1,\ldots,5$，此后余项递减至 $u=16$。}{The right side lies between $0$ and $9s(m)+73$. On a fall use $s(m)\ge4$. On a rise check $0\le u\le5$, after which the expression decreases up to $u=16$.}
+
+\key{Theorem 2.} For even $b$,
+\[
+ \liminf_{N\to\infty}\frac{D(N)}{\log_b N}=0,\qquad
+ \limsup_{N\to\infty}\frac{D(N)}{\log_b N}=\kappa(b-1).
+\]
+Moreover, if $N$ is uniform on $\{1,\ldots,X\}$, $L=\log_b X$, $\mu=(b-1)/2$ and $\sigma^2=(b^2-1)/12$, then
+\[
+ \frac{D(N)-\kappa\mu L}{\kappa\sigma\sqrt L}
+       \ \xrightarrow{\ \mathrm{law}\ }\ \mathcal N(0,1).   \tag{4}
+\]
+
+\key{Proof.} The two bounds follow from (3). At $N=B_m$ take $m=b^{2j}$ for the lower limit, or all $2j+1$ digits equal to $b-1$ for the upper limit.
+
+For (4) put $q=\lfloor N/b^2\rfloor$. Except for $N<b$, which has vanishing probability, $0\le q-m=O_b(L+1)$. Take an even $h=O_b(\log(L+2))$ with $b^h$ larger than this bound. The $h$ low digits represent $b^h$ consecutive integers, one per residue, since their extreme possible values differ by $b^h-1$. Thus the high quotients of $q,m$ are identical or consecutive. By the carry rule,
+$|s(q)-s(m)|\le h(b-1)+b$. This is $o(\sqrt L)$.
+
+\newpage
+\sect{4 \quad From a random prefix to an exact algorithm}
+Let $r$ be the largest even integer at most $L-2-\log_b L$, taking $X$ large. The residue of $N$ modulo $b^{r+2}$ has total variation distance at most $b^{r+2}/X\le1/L$ from uniformity, by grouping full periods. Hence $q\bmod b^r$ and its $r$ low digits are within the same distance of uniformity. Under the uniform law these digits are independent, each with mean $\mu$ and variance $\sigma^2$.
+
+The remaining quotient is $O_b(L)$ and contributes $O_b(\log L)$ to the digit sum. Since $L-r=O_b(\log L)$, the classical central limit theorem for independent identically distributed variables, the bound for $s(q)-s(m)$, and (3) give (4). \fin
+
+\key{Counting and selection.} To count through $N\ge b$ for even $b$, find the largest $m$ with $B_m\le N$ by binary search. To (1) at $B_m$ add zero for a fall and
+\[
+ \min\{b-1,\ \lfloor(N-B_m+1)/2\rfloor\}
+\]
+for a rise. To select term $n>b/2$, divide $n-b/2-1=(b-1)t+u$ with $0\le u<b-1$. Find the largest $m$ with $J_m\le t$. Since $J_m$ advances by zero or one, this is a rise from $t$ to $t+1$. The answer is $B_m+1+2u$. Both procedures use $O_b(\log^2(n+2))$ arithmetic operations for input $n$, counting arithmetic on the working integers at unit cost.
+
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$N$ & $H_4(N)$ & $20H_4(N)-3N$\\ \midrule
+$10^4$ & $1\,507$ & $140$\\
+$10^8$ & $15\,000\,011$ & $220$\\
+$10^{12}$ & $150\,000\,000\,014$ & $280$\\
+$10^{15}$ & $150\,000\,000\,000\,020$ & $400$\\ \bottomrule
+\end{tabular}
+\end{center}
+
+\key{Verification.} The Lean 4 theorem \texttt{SelfNumbers.A342729} proves the density from binary expansions in radix $i-1$. Its integer inequalities express convergence without floating point. The general radix theorem and (4) are proved here by hand. A separate Gaussian-integer enumeration checks every prefix through $70\,000$. The selection algorithm matches all $10\,000$ entries in [1].
+
+\input{refs.tex}
+\end{document}
