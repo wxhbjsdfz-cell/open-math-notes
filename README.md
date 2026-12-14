@@ -4,7 +4,8 @@
 
 | 问题 | 结论 | 论文和核验 |
 | --- | --- | --- |
-| [A342729](A342729/) · [原题](https://oeis.org/A342729) | 在 $i-1$ 进制中，自数的自然密度为 **3/20**。给出任意整数负底的精确分类。 | [中文](A342729/output/pdf/self-numbers-zh.pdf) · [English](A342729/output/pdf/self-numbers.pdf) · [Lean](A342729/formal/SelfNumbers.lean) · [代码](A342729/code/self_numbers.py) |
+| [A342729](A342729/) · [原题](https://oeis.org/A342729) | 在 $i-1$ 进制中，自数的自然密度为 **3/20**。给出任意不大于 $-2$ 的整数底数的精确分类。 | [中文](A342729/output/pdf/self-numbers-zh.pdf) · [English](A342729/output/pdf/self-numbers.pdf) · [Lean](A342729/formal/SelfNumbers.lean) · [代码](A342729/code/self_numbers.py) |
+| [A363457](A363457/) · [原题](https://oeis.org/A363457) | 互异素数阶乘乘积的排名满足 $\log a(n)\sim\sqrt{2}\log n$，且 $a(n)/n^{\sqrt{2}}\to\infty$。固定幂律猜测不成立。 | [中文](A363457/output/pdf/primorial-ranks-zh.pdf) · [English](A363457/output/pdf/primorial-ranks.pdf) · [精确算法](A363457/code/primorial.py) · [数据](A363457/results/ranks.csv) |
 
 ## Reading the results
 

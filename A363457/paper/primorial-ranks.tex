@@ -1,0 +1,293 @@
+\def\PaperTitle{Ranks of products of distinct primorials}
+\def\RunningTitle{Ranks of primorial products}
+\def\Seq{A363457}
+\input{layout.tex}
+\begin{document}
+\heading{Ranks of products of distinct primorials}
+\key{Abstract.} How far down the list of all primorial products does the $n$th product of distinct primorials occur? We prove that its rank $a(n)$ satisfies
+\[
+ \log a(n)=\sqrt{2}\log n\left(1+\frac{3\log 2}{4\log\log n}
+       +O\left(\frac{\log\log\log n}{(\log\log n)^2}\right)\right).
+\]
+In particular $a(n)/n^{\sqrt2}\to\infty$, ruling out the constant times a power suggested by the data in OEIS A363457 [1]. We also give a multiplicative equivalent using two scalar equations, prove regular variation and compute exact ranks at selected indices through $n=10^8$.
+
+\sect{1 \quad The two lists}
+Let $p_j$ be the $j$th prime and $P_j=\prod_{i=1}^j p_i$ for $j\ge1$. Form the two increasing lists
+\[
+\begin{array}{@{}l@{\quad}l@{}}
+ \text{all products} &1,2,4,6,8,12,16,24,30,32,36,48,60,\ldots\\
+ \text{distinct factors} &1,2,6,12,30,60,180,210,360,420,\ldots .
+\end{array}
+\]
+The empty product is $1$. For instance $30=P_3$ has rank $9$ in the first list, so $a(5)=9$. These lists are A025487 and A129912 [1]. If $x=\prod P_j^{m_j}$ then
+\[
+ m_j=v_{p_j}(x)-v_{p_{j+1}}(x).
+\]
+Thus each finite product occurs just once. An upper bound on the multiplicities is a bound on the successive drops in prime exponents.
+
+Let $C_q(T)$ count the products at most $e^T$ with $0\le m_j<q$, where $q\ge2$ is a fixed integer or $\infty$. Write $T_n$ for the logarithm of the $n$th such product. Then
+\[
+ C_q(T_n)=n,\qquad a_q(n)=C_\infty(T_n),\qquad a(n)=a_2(n).
+\]
+Here and below logs are natural. For finite $q$ put
+\[
+ \alpha=1-1/q,\quad r=\alpha^{-1/2},\quad h=\tfrac12\log\alpha,\quad
+ \delta=\frac{\log q}{q-1},\quad d=\frac{\delta-h}{2},\quad \ell=\log\log n .
+\]
+\key{Theorem 1.} For each such $q$, as $n\to\infty$,
+\[
+ \frac{\log a_q(n)}{r\log n}=1+\frac{d}{\ell}
+               +O_q\left(\frac{\log\ell}{\ell^2}\right).             \tag{1}
+\]
+Since $d>0$, the ratio $a_q(n)/n^c$ tends to infinity for $c\le r$ and to zero for $c>r$. For $q=2$ we have $r=\sqrt2$ and $d=3\log 2/4$.
+
+\key{How the results fit together.} Sections 2--3 prove Theorem 1 without Fourier analysis. Theorem 2 in Sections 4--6 gives a relative error for the rank itself. This extra precision is needed to compare ranks at $n$ and $2n$. Sections 7--8 give exact algorithms and numerical checks.
+
+\newpage
+\sect{2 \quad Weights and three terms of their sums}
+Write $\lambda_j=\log P_j=\vartheta(p_j)$, where $\vartheta(y)=\sum_{p\le y}\log p$.
+Hardy and Ramanujan [2] studied the unrestricted count. Its leading logarithmic equivalent is $(2\pi/\sqrt3)\sqrt{T/\log T}$ [3]. See also Richmond [4] on partitions. We need to keep the first change in the logarithmic scale when comparing the two counts.
+
+For $t>0$ define
+\[
+ f_\infty(x)=-\log(1-e^{-x}),\quad f_q(x)=f_\infty(x)-f_\infty(qx)
+      \quad(q<\infty),\qquad F_q(t)=\sum_j f_q(t\lambda_j).
+\]
+We suppress $q$ when fixed. With ordinary derivatives put
+\[
+ K_m=(-t)^m F^{(m)}(t),\quad V=K_2,\quad X=1/t,\quad L=\log X,\quad M=X/L .
+\]
+We use $M$ only for small $t$. All series can be differentiated locally in $t>0$ by exponential decay and $\lambda_j\ge j\log 2$. Set
+\[
+ I=\int_0^\infty f(x)\,\rd x,\quad
+ j_q=I^{-1}\int_0^\infty f(x)\log x\,\rd x,\quad
+ k_q=I^{-1}\int_0^\infty f(x)\log^2 x\,\rd x .
+\]
+For real $|z|<1/2$, integrate the nonnegative series $f_\infty(x)=\sum_{l\ge1}e^{-lx}/l$ termwise. Changing variable in $f_\infty(qx)$ gives
+\[
+ \int_0^\infty x^z f_\infty(x)\,\rd x=\Gamma(1+z)\zeta(2+z),\qquad
+ \int_0^\infty x^z f_q(x)\,\rd x=(1-q^{-1-z})\int_0^\infty x^z f_\infty(x)\,\rd x .
+\]
+At zero the first two derivatives under the integral exist by domination. Thus
+\[
+ I_\infty=\pi^2/6,\quad I_q=\alpha I_\infty,\quad
+ j_q=j_\infty+\delta,\quad k_q=k_\infty+2j_\infty\delta-\delta\log q .   \tag{2}
+\]
+
+\key{Lemma.} If $g(x)=(-x)^m f^{(m)}(x)$ with $0\le m\le6$, then as $t\downarrow0$,
+\[
+ \sum_j g(t\lambda_j)=M\left[
+ \int_0^\infty g(x)\left(1-\frac{\log x}{L}+\frac{\log^2 x}{L^2}\right)\rd x
+ +O(L^{-3})\right].                                                   \tag{3}
+\]
+\key{Proof.} For each fixed $A>0$ the prime number theorem [5] gives
+$\vartheta(y)=y+O_A(y/\log^A y)$ and $\pi(y)=\operatorname{li}(y)+O_A(y/\log^A y)$.
+Comparing $\vartheta$ at $y\pm C_A y/\log^A y$ for large $C_A$ sandwiches
+$N(y)=\#\{j:\lambda_j\le y\}$ between the corresponding prime counts. Thus $N(y)=\operatorname{li}(y)+O_A(y/\log^A y)$.
+
+In $\int g(x)\,\rd N(Xx)$ restrict to $X^{-1/2}\le x\le X^{1/2}$. At zero $g=O(1+|\log x|)$, and at infinity $g$ decays exponentially up to a polynomial. The spacing is at least $(\log 2)/X$, as is the first point. The omitted sum is $O(\sqrt X(1+L))$. On the middle interval substitute $X\,\rd x/(L+\log x)$ for the counting measure. Integration by parts costs $O_A(X/L^A)$ since $xg(x)$ is bounded and $\int_0^\infty x|g'(x)|\,\rd x<\infty$. Take $A=4$, expand the denominator and use $\int |g(x)\log^3 x|\,\rd x<\infty$. Extending the three integrals back to $(0,\infty)$ costs $o(M/L^3)$. \fin
+
+\newpage
+\sect{3 \quad A direct proof of the growth law}
+Integrating by parts in (3) gives $K_m\sim m! IM$ for $0\le m\le6$. In particular, writing $j=j_q$ and $k=k_q$,
+\[
+ \begin{aligned}
+ F   &= IM\big[1-j/L+k/L^2+O(L^{-3})\big],\\
+ K_1 &= IM\big[1-(j+1)/L+(k+2j)/L^2+O(L^{-3})\big].
+ \end{aligned} \tag{4}
+\]
+For the second line use $\int(-xf')w=\int f(w+xw')$ for each logarithmic weight. This avoids differentiating an error term.
+
+\key{Changing the measure.} Give every allowed finite vector probability
+$\exp(-tZ-F)$, where $Z=\sum_j m_j\lambda_j$. Summing first on finite sets of indices and taking limits gives total mass one and independent coordinates. Indeed the single-coordinate normalizer is $\sum_{0\le m<q}e^{-m t\lambda_j}=\exp f_q(t\lambda_j)$ and the product of these normalizers is $\exp F_q(t)$. Then
+$\EE_t Z=-F'(t)=K_1/t$ and $\operatorname{Var}_t Z=V/t^2>0$. The mean decreases continuously from infinity to zero by (4) and exponential decay. Given $T>0$ choose its unique solution $t=t_q(T)$ to $\EE_t Z=T$, and put
+\[
+ S=F+tT=F+K_1 .
+\]
+As $T\to\infty$ we claim
+\[
+                       \log C_q(T)=S+O(M^{2/3}).                   \tag{5}
+\]
+The upper bound $C_q(T)\le e^S$ follows by summing the weights. For the lower one set $s=t(1+M^{-1/3})$. Integrating $F''$ from $t$ to $s$, using $K_2\sim 2IM$ uniformly on this shrinking relative interval, gives
+\[
+ t(T-\EE_s Z)\sim 2IM^{2/3},\qquad t^2\operatorname{Var}_s Z=O(M).
+\]
+By Chebyshev's inequality $tT-DM^{2/3}\le tZ\le tT$ has probability at least $1/2$ for a sufficiently large fixed $D$ and large $T$. Undo the weights on this event. Since $F(s)+sT\ge S$ by convexity, $C_q(T)\ge\tfrac12\exp(S-(s/t)DM^{2/3})$.
+
+\key{Compare at the same threshold.} By (4) and (5),
+\[
+ \begin{aligned}
+ \log T&=2L-\log L+\log I-(j+1)/L+O(L^{-2}),\\
+ \log C_q(T)&=2\sqrt{IT/L}\left(1-\frac{j}{2L}+O(L^{-2})\right).
+ \end{aligned} \tag{6}
+\]
+Both $L_q$ and $L_\infty$ are asymptotic to $\tfrac12\log T$. Subtract the first lines for the two families. With $Y=L_q$ this first gives $L_\infty-Y=h+o(1)$, then $h+O(1/Y)$. Dividing the second lines and using (2) now gives
+\[
+ \frac{\log C_\infty(T)}{r\log C_q(T)}
+     =1+\frac{\delta-h}{2Y}+O(Y^{-2}).
+\]
+At $T=T_n$ we have $\log n\sim 2 I_q e^Y/Y$, so $Y=\ell+O(\log\ell)$. In particular the positive correction comes from two changes. The logarithmic moment increases by $\delta$, and the saddle logarithm shifts by the negative quantity $h+o(1)$. This proves (1). \fin
+
+\newpage
+\sect{4 \quad Higher precision and regular variation}
+\key{A further explicit coefficient.} With the same $Y$ and $T$, expanding (6) one step further by (4) and (5) gives
+\[
+ \begin{aligned}
+ L_\infty &=Y+h-d/Y+O(Y^{-2}),\\
+ \log\left(\frac{\log C_q(T)}{2\sqrt{IT/L}}\right)
+    &=-\frac{j}{2L}+\frac{k/2-j^2/4+1/8}{L^2}+O(L^{-3}).
+ \end{aligned}
+\]
+Indeed $2(L_\infty-Y)-\log(L_\infty/Y)-2h+\delta/Y=O(Y^{-2})$.
+The second line is the log of $(F+K_1)/(2IM)$ minus half the log of $K_1/(IM)$ up to $O(M^{-1/3})$. Subtract the second lines for $\infty$ and $q$, include $\tfrac12\log(Y/L_\infty)$, use (2) and exponentiate. The normalized ratio in (1) becomes $1+d/Y+e/Y^2+O(Y^{-3})$, with
+\[
+ e=d(1/2-j_\infty)+(h^2+\delta^2)/4+\delta\log q/2+d^2/2.
+\]
+For $q=2$, $e=d(1/2-j_\infty)+(35/32)\log^2 2$. Since
+$Y=\ell+\log\ell-\log(2I_q)+O(\log\ell/\ell)$ by (4)--(5), we obtain
+\[
+ \frac{\log a_q(n)}{r\log n}
+ =1+\frac d\ell+\frac{e+d\log(2I_q)-d\log\ell}{\ell^2}
+             +O\left(\frac{(\log\ell)^2}{\ell^3}\right).              \tag{7}
+\]
+
+\key{Theorem 2.} For $q$ finite or infinite, at the solution $K_1(t)/t=T$ set
+\[
+ B=-\frac1V+\frac{K_3}{2V^2}+\frac{K_4}{8V^2}
+                         -\frac{5K_3^2}{24V^3},\qquad
+ R_q(T)=\frac{\exp(S+B)}{\sqrt{2\pi V}}.
+\]
+For every real $T\to\infty$, including the jumps of the count,
+\[
+ C_q(T)=R_q(T)\big(1+O_q(M^{-2})\big).                              \tag{8}
+\]
+For finite $q$ take the large solution $T_*$ of $R_q(T_*)=n$. Then
+\[
+ a_q(n)=R_\infty(T_*)\big(1+O_q((\log n)^{-2})\big),\qquad
+ \lim_{n\to\infty}\frac{a_q(\lfloor cn\rfloor)}{a_q(n)}=c^r
+                 \quad(c>0).                                         \tag{9}
+\]
+\key{Deduction of (9).} Put $\Phi_q=\log R_q$. Since $\rd t/\rd T=-t^2/V$,
+$S'(T)=t$ and $tK_m'(t)=mK_m-K_{m+1}$, (3) gives $\Phi_q'(T)=t_q(1+O(1/M))$.
+Thus $\Phi_q$ eventually increases to infinity. On this branch $G=\Phi_\infty\circ\Phi_q^{-1}$ has $G'\to r$, since $t_\infty/t_q\to e^{-h}$. At $T_n$ both $M$ values are of order $\log n$. By (8) and boundedness of $G'$, $\log a_q(n)=G(\log n)+O((\log n)^{-2})$. Take differences and apply the mean value theorem. \fin
+
+\key{Short intervals.} In fact, for any integers $m=m(n)>0$ satisfying $m/n\to0$ and $(m/n)\log^2 n\to\infty$, we have
+\[
+ a_q(n+m)-a_q(n)\sim r(m/n)a_q(n).
+\]
+The difference of the two $G$ values is asymptotic to $r\log(1+m/n)\sim rm/n$. This dominates the combined errors, so exponentiating gives the claim.
+
+\newpage
+\sect{5 \quad Controlling the frequencies}
+We now prove (8). Under the probability at the saddle let $W=t(Z-T)$ and
+$\phi(u)=\EE_t e^{iuW}$. Then
+\[
+ e^{-S} C_q(T)=\EE_t g(W),\qquad g(w)=e^w\ind_{\{w\le0\}},\qquad
+ \phi(u)=\exp\{F(t(1-iu))-F(t)-iuK_1\}.                              \tag{10}
+\]
+Here the logarithm in $F$ is given by the absolutely convergent series for $f$ on the right half-plane. A normal approximation at fixed frequencies alone would leave the jump of $g$ uncontrolled.
+
+\key{A block of weights.} Write $x_j=t\lambda_j$, $\mathcal J=\{j:1\le x_j\le2\}$ and
+$\rho(z)=\min_{k\in\ZZ}|z-2\pi k|$. By the prime number theorem $|\mathcal J|\sim M$,
+and consecutive gaps, including the two endpoint gaps, are $O(1/M)$. Indeed
+$x_{j+1}-x_j=t\log p_{j+1}$ and the primes in and just outside the block lie in $[X/2,3X]$ for large $X$. Each coordinate with $j\in\mathcal J$ gives both $0$ and $1$ probabilities bounded below by a positive constant. If their probabilities are $b_0,b_1$, expanding the squared modulus gives
+\[
+ 1-|\EE_t e^{iu x_j m_j}|^2\ge 2 b_0 b_1(1-\cos(ux_j))\gg \rho(ux_j)^2 .
+\]
+Thus independence gives
+\[
+ |\phi(u)|\le \exp\left(-c_1\sum_{j\in\mathcal J}\rho(ux_j)^2\right).
+                                                                        \tag{11}
+\]
+
+\key{Small and intermediate frequencies.} For $|u|\le1$ the sum is $\gg Mu^2$. For $|u|\ge1$, $\int_1^2\rho(ux)^2\,\rd x$ is bounded away from zero. It is positive and continuous on compact ranges, and tends to the positive period average. Assign each point in $[1,2]$ to its nearest $x_j$ in the block. The integral changes by $O(|u|/M)$ on replacing its integrand by the values at these nodes, by the Lipschitz bound. Each cell has length $O(1/M)$. Hence the sum is $\gg M$ for $1\le |u|\le c_0 M$ with $c_0>0$ sufficiently small.
+
+\key{Large frequencies.} Suppose $c_0 M\le |u|\le M^2$ and put $v=t|u|$, so
+$c_0/L\le v\le X/L^2$. Consecutive phases differ in absolute value by $v\log p_{j+1}$. Among all integers $m\in[X/2,3X]$, the number satisfying $\rho(v\log m)\le L^{-3}$ is at most
+\[
+ O\big((1+v)(1+X/(vL^3))\big)=O(X/L^2)=o(M).
+\]
+Indeed there are $O(1+v)$ relevant multiples of $2\pi$, and the derivative of $v\log x$ is at least $v/(3X)$. Thus for $\gg M$ adjacent pairs at least one endpoint has distance from $2\pi\ZZ$ exceeding $1/(2L^3)$. Each endpoint occurs at most twice. The sum in (11) is therefore $\gg M/L^6$. No estimate for primes in short intervals is required.
+
+\key{Consequence.} Let $A=M^2$ and $u_0=M^{1/30}/\sqrt V$. Integrating the three bounds gives, for $b=0,1$ and every fixed $D>0$,
+\[
+ \int_{-A}^A |u|^b|\phi(u)|\,\rd u=O(M^{-(1+b)/2}),\qquad
+ \int_{u_0<|u|\le A}|\phi(u)|\,\rd u=O_D(M^{-D}).                    \tag{12}
+\]
+
+\newpage
+\sect{6 \quad The jump and the Gaussian integral}
+\key{Smoothing.} Take $H$ independent with density proportional to
+$(\sin(z/4)/(z/4))^4$. Then $\EE|H|<\infty$ and its characteristic function $\psi$ is supported on $[-1,1]$, by convolving four uniform laws on $[-1/4,1/4]$ and Fourier inversion. By (12), $W+H/A$ has density $O(M^{-1/2})$. For a closed interval $J$ of length $b$, enlarge $J$ by $1/A$ on either side and use independence on $|H|\le1$ to obtain
+\[
+ \PP(W\in J)\le C(b+A^{-1})M^{-1/2}.
+\]
+This includes $b=0$. For any shift $y$ the difference $|g(w+y)-g(w)|$ is bounded by the variation measure of $g$ on the closed segment between the arguments. The measure has mass two, including the unit jump at zero. Integrating first in $W$ bounds the expected difference by $2 C(|y|+A^{-1})M^{-1/2}$. Averaging over $y=H/A$ shows that replacing $W$ by $W+H/A$ in (10) costs $O(A^{-1}M^{-1/2})$.
+
+By Fourier inversion the smoothed expectation is
+\[
+ \frac1{2\pi}\int_{-A}^A \frac{\phi(u)\psi(u/A)}{1-iu}\,\rd u .
+\]
+Here $(1-iu)^{-1}=\int_{-\infty}^0 e^{(1-iu)w}\,\rd w$.
+Replacing $\psi$ by one costs $O(1/(AM))$ by $|1-\psi(u/A)|\le |u|\EE|H|/A$ and (12). We can then restrict to $|u|\le u_0$ with error smaller than any inverse power of $M$.
+
+\key{Central expansion.} Put $z=\sqrt V u$. The exponent of $\phi$ in (10) is
+\[
+ -z^2/2+\sum_{m=3}^5 K_m(iu)^m/m!+O(M|u|^6).
+\]
+Indeed the coefficient of $e^{-lx}$ in $f$ is $1/l$ in the unrestricted case and
+$(1-q\ind_{\{q\mid l\}})/l$ otherwise. The absolute sixth derivative sum in $u$ is bounded by a constant times $K_{6,\infty}(t)=O(M)$.
+
+Factor out $e^{-z^2/2}$. Give $K_m(iu)^m$ weight $m-2$ and $(iu)^b$ from the pole weight $b$. Expand the exponential and the pole through total weight three. Each term of weight $w$ is $O(M^{-w/2})$ times a polynomial bound in $|z|$. On $|z|\le M^{1/30}$ the three exponent terms are uniformly small. Their sum is $O(M^{-1/2}(|z|^3+|z|^5))$ and the sixth order remainder is $O(M^{-2}|z|^6)$. Taylor's formula through cubic order and the geometric remainder therefore give a total discarded bound $O(M^{-2}(1+|z|^{20}))$ before the Gaussian factor is restored.
+
+Odd weights integrate to zero by symmetry. The surviving terms are
+\[
+ 1+(iu)^2+\left(\frac{K_3}{6}+\frac{K_4}{24}\right)(iu)^4
+                    +\frac{K_3^2}{72}(iu)^6 .
+\]
+Extend the Gaussian integrals to the line with negligible tails. The moments $1,3,15$ of orders $2,4,6$ give $(1+B+O(M^{-2}))/\sqrt{2\pi V}$. Since $B=O(M^{-1})$ and $A=M^2$, the smoothing error fits this remainder and $1+B$ may be replaced by $e^B$. This proves (8). \fin
+
+\newpage
+\sect{7 \quad Computing the rank exactly}
+The integer algorithms below are independent of the asymptotic estimates. The primary implementation is \texttt{code/primorial.py}. All cutoffs and products in this section use integer arithmetic.
+
+\key{Select the distinct product.} To count distinct products up to an integer $x$, split the primorials $\le x$ by index parity. Sort all subset products $\le x$ in each half, including $1$, into lists $U$ and $W$. The answer is
+\[
+ \sum_{u\in U}\#\{w\in W:w\le\lfloor x/u\rfloor\}.
+\]
+Find an upper bracket by multiplying by $2^{16}$ until this count reaches $n$. The same two lists at the upper bracket suffice throughout bisection. In each row of the product matrix binary search also returns the last product at or below the trial point and the first above, when they exist. Hence we may narrow the bracket to actual neighbors or stop when either neighbor has the requested rank. This yields $x=e^{T_n}$ for $q=2$.
+
+\key{Count unrestricted products.} Write $J=\#\{j:P_j\le x\}$ and fix a memory parameter $m\ge1$. Starting at $A_0=(1)$, let $A_j$ retain the first $m$ products $\le x$ on factors $P_1,\ldots,P_j$, or all if fewer exist. It is the truncated increasing merge
+\[
+               A_j=\operatorname{merge}_{m,x}(A_{j-1},P_j A_j).
+\]
+The first stream has exponent zero at $j$ and the second has positive exponent. Since $P_j>1$, the latter stream can be read from the output already produced. An omitted old prefix has $m$ smaller old prefixes, so cannot enter a later retained list even if multiplied by more factors.
+
+Assign each product to the first $j$ where its prefix leaves the retained list. All unassigned products contribute $|A_J|$. For each full $A_j$ write $z=\max A_j$. Enumerate suffixes $y$ on factors after $j$ with $y\le x/(z+1)$. For this suffix add
+\[
+        \sum_{k\ge0}\#\{a\in A_{j-1}: a\le x/(yP_j^k)\}-m .          \tag{13}
+\]
+Indeed all $m$ retained choices fit, and every other choice counted has its first rejection at $j$. Conversely any rejected prefix is at least $z+1$. If $P_j>z$ and $A_j=A_{j-1}$, only positive $k$ contribute after subtraction and $y\le x/P_j$ suffices.
+
+\key{Example.} For $x=30$, $m=2$ all three lists $A_1,A_2,A_3$ are $(1,2)$. First rejections occur at $j=1$ for $4,8,16,24$, at $j=2$ for $6,12$ and at $j=3$ for $30$. The count is $4+2+1+2=9$.
+
+\key{Cost.} Let $C=C_\infty(\log x)$. For each $j$ there are at most $C/m$ such suffixes, since pairing each with the $m$ retained prefixes gives distinct products. Depth-first traversal with increasing factors costs constant amortized work per suffix, stopping at the first factor too large to append. After generating the primorials, the unrestricted count therefore takes
+\[
+ O\big(J[m+(1+C/m)\log(2x)\log(2m)]\big)
+\]
+integer operations and $O(m+J+\log(2x))$ integer slots. The bound counts arithmetic on working integers at unit cost. In particular no list of length $C$ is needed.
+
+\newpage
+\sect{8 \quad Checks and the scale of convergence}
+For $q=2$, put $b(n)=\log a(n)/\log n$ and $D(n)=(b(n)/\sqrt 2-1)\log\log n$.
+Theorem 1 gives $D(n)\to 3\log 2/4=0.51986\ldots$. The last two columns below give signed relative errors $\widehat a(n)/a(n)-1$. We solve (9) with $B$ set to zero in both counts for the first estimate, and use the displayed $B$ for the second.
+\input{table.tex}
+
+\key{Why a power might look plausible.} Between $10^4$ and $10^8$, $b(n)$ at the sampled powers of ten stays between $1.73$ and $1.75$. The scaled excess $D(n)$ crosses its limiting value and keeps rising over that sample. Even at $n=10^{32}$ the numerical saddle estimate gives $b(n)\approx1.668$. These finite observations cannot establish the limit. The estimates use floating point and have no certified finite error bounds.
+
+\key{Cross-checks.} The two integer columns come from Section 7. A separate program in \texttt{tests/binary\_check.py} verifies the distinct rank by a different split and a descending pointer. It counts unrestricted products strictly below the endpoint, adding one for the endpoint itself. It replaces each multiplicity by its binary digits, so each factor $P_j^{2^s}$ is used at most once. It sorts these factors and counts the rejected prefixes of each binary choice separately. This reproduces all the rows, including $10^8$.
+
+A third computation enumerates nonincreasing prime exponents directly. It reproduces the three reference files [1] with $10\,000$ distinct products, $10\,000$ ranks and $10\,001$ unrestricted products. The full integer endpoints, commands, rational coefficient tests and numerical cutoff checks are in \Repo.
+
+\input{refs.tex}
+\end{document}

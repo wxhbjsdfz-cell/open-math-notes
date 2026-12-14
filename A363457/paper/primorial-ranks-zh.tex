@@ -1,0 +1,281 @@
+\def\Chinese{1}
+\def\PaperTitle{互异素数阶乘乘积的排名}
+\def\RunningTitle{互异素数阶乘乘积的排名}
+\def\Seq{A363457}
+\input{layout.tex}
+\begin{document}
+\heading{互异素数阶乘乘积的排名}
+\key{摘要}\quad 将不同的素数阶乘相乘，按从小到大排列。第 $n$ 个数在允许重复使用因子的列表中排第几？本文证明这个排名 $a(n)$ 满足
+\[
+ \log a(n)=\sqrt{2}\log n\left(1+\frac{3\log 2}{4\log\log n}
+       +O\left(\frac{\log\log\log n}{(\log\log n)^2}\right)\right).
+\]
+特别地，$a(n)/n^{\sqrt2}\to\infty$，因此 OEIS A363457 [1] 根据数据提出的固定系数幂函数猜测不成立。本文还通过两个一元方程给出排名的渐近等价式，证明正则变化性质，并精确计算若干项，最大下标为 $10^8$。
+
+\sect{1 \quad 同一整数在两个列表中的位置}
+记 $p_j$ 为第 $j$ 个素数，$P_j=\prod_{i=1}^j p_i$ 为第 $j$ 个素数阶乘，$j\ge1$。将这些 $P_j$ 相乘，得到两个严格递增的列表
+\[
+\begin{array}{@{}l@{\quad}l@{}}
+ \text{全部乘积} &1,2,4,6,8,12,16,24,30,32,36,48,60,\ldots\\
+ \text{各因子只取一次} &1,2,6,12,30,60,180,210,360,420,\ldots .
+\end{array}
+\]
+空乘积记为 $1$。例如 $30=P_3$ 在互异因子列表中排第 5，在全部乘积中排第 9，故 $a(5)=9$。这两列数分别是 A025487 与 A129912 [1]。若 $x=\prod P_j^{m_j}$，则
+\[
+ m_j=v_{p_j}(x)-v_{p_{j+1}}(x).
+\]
+所以每个整数至多对应一个重数向量。限制重数的上界，等于限制相邻素数的指数之差。
+
+令 $C_q(T)$ 表示不超过 $e^T$ 且满足 $0\le m_j<q$ 的乘积个数，其中 $q$ 为固定整数 $q\ge2$ 或 $\infty$。记受限序列第 $n$ 项的对数为 $T_n$，则
+\[
+ C_q(T_n)=n,\qquad a_q(n)=C_\infty(T_n),\qquad a(n)=a_2(n).
+\]
+所有对数均为自然对数。对有限的 $q$，引入记号
+\[
+ \alpha=1-1/q,\quad r=\alpha^{-1/2},\quad h=\tfrac12\log\alpha,\quad
+ \delta=\frac{\log q}{q-1},\quad d=\frac{\delta-h}{2},\quad \ell=\log\log n .
+\]
+\key{定理 1}\quad 固定这样的 $q$，当 $n\to\infty$ 时，
+\[
+ \frac{\log a_q(n)}{r\log n}=1+\frac{d}{\ell}
+               +O_q\left(\frac{\log\ell}{\ell^2}\right).             \tag{1}
+\]
+由于 $d>0$，当 $c\le r$ 时 $a_q(n)/n^c\to\infty$，当 $c>r$ 时该比值趋于零。取 $q=2$ 得到 $r=\sqrt2$ 和 $d=3\log 2/4$。
+
+\key{阅读顺序}\quad 第 2、3 节给出无需傅里叶分析的定理 1 证明。第 4 至 6 节的定理 2 控制排名本身的相对误差，从而能比较 $n$ 与 $2n$ 处的排名。第 7、8 节给出精确算法和检验结果。
+
+\newpage
+\sect{2 \quad 对数权重与加权和的三项展开}
+设 $\lambda_j=\log P_j=\vartheta(p_j)$，其中 $\vartheta(y)=\sum_{p\le y}\log p$。
+Hardy 和 Ramanujan [2] 研究过不限制重数时的计数，其对数的首项为 $(2\pi/\sqrt3)\sqrt{T/\log T}$ [3]。与整数分拆的联系亦可参见 Richmond [4]。比较两类计数时，需要保留对数尺度变化的首个修正项。
+
+对 $t>0$，定义
+\[
+ f_\infty(x)=-\log(1-e^{-x}),\quad f_q(x)=f_\infty(x)-f_\infty(qx)
+      \quad(q<\infty),\qquad F_q(t)=\sum_j f_q(t\lambda_j).
+\]
+固定 $q$ 时省略下标。用普通导数定义
+\[
+ K_m=(-t)^m F^{(m)}(t),\quad V=K_2,\quad X=1/t,\quad L=\log X,\quad M=X/L .
+\]
+只在 $t$ 足够小时使用 $M$。由于 $\lambda_j\ge j\log 2$ 且各项指数衰减，相关级数在 $t>0$ 的紧子区间上可以逐项求导。记
+\[
+ I=\int_0^\infty f(x)\,\rd x,\quad
+ j_q=I^{-1}\int_0^\infty f(x)\log x\,\rd x,\quad
+ k_q=I^{-1}\int_0^\infty f(x)\log^2 x\,\rd x .
+\]
+当实数 $|z|<1/2$ 时，对 $f_\infty(x)=\sum_{l\ge1}e^{-lx}/l$ 的非负级数逐项积分，并对 $f_\infty(qx)$ 换元，得到
+\[
+ \int_0^\infty x^z f_\infty(x)\,\rd x=\Gamma(1+z)\zeta(2+z),\qquad
+ \int_0^\infty x^z f_q(x)\,\rd x=(1-q^{-1-z})\int_0^\infty x^z f_\infty(x)\,\rd x .
+\]
+在 $z=0$ 附近可由控制收敛在积分号下求前两阶导数。因此
+\[
+ I_\infty=\pi^2/6,\quad I_q=\alpha I_\infty,\quad
+ j_q=j_\infty+\delta,\quad k_q=k_\infty+2j_\infty\delta-\delta\log q .   \tag{2}
+\]
+
+\key{引理}\quad 当 $g(x)=(-x)^m f^{(m)}(x)$ 且 $0\le m\le6$ 时，$t\downarrow0$ 给出
+\[
+ \sum_j g(t\lambda_j)=M\left[
+ \int_0^\infty g(x)\left(1-\frac{\log x}{L}+\frac{\log^2 x}{L^2}\right)\rd x
+ +O(L^{-3})\right].                                                   \tag{3}
+\]
+\key{证明}\quad 由素数定理 [5]，对任意固定 $A>0$ 有
+$\vartheta(y)=y+O_A(y/\log^A y)$ 和 $\pi(y)=\operatorname{li}(y)+O_A(y/\log^A y)$。取充分大的 $C_A$，比较 $y\pm C_A y/\log^A y$ 两点的 $\vartheta$ 值，便把 $N(y)=\#\{j:\lambda_j\le y\}$ 夹在对应的两个素数计数之间。于是 $N(y)=\operatorname{li}(y)+O_A(y/\log^A y)$。
+
+在 $\int g(x)\,\rd N(Xx)$ 中只保留 $X^{-1/2}\le x\le X^{1/2}$。零点附近 $g=O(1+|\log x|)$，无穷远处 $g$ 至多是多项式乘指数衰减项。首个点及相邻点间距均至少为 $(\log 2)/X$，故两端省略的和为 $O(\sqrt X(1+L))$。中段用 $X\,\rd x/(L+\log x)$ 替换计数测度。由于 $xg(x)$ 有界且 $\int_0^\infty x|g'(x)|\,\rd x<\infty$，分部积分给出的误差为 $O_A(X/L^A)$。取 $A=4$，展开分母并用 $\int |g(x)\log^3 x|\,\rd x<\infty$ 控制余项。将三个积分的区间恢复为 $(0,\infty)$ 只产生 $o(M/L^3)$ 的误差。\fin
+
+\newpage
+\sect{3 \quad 增长规律的直接证明}
+在式 (3) 中分部积分，对 $0\le m\le6$ 得到 $K_m\sim m! IM$。简记 $j=j_q$，$k=k_q$，特别有
+\[
+ \begin{aligned}
+ F   &= IM\big[1-j/L+k/L^2+O(L^{-3})\big],\\
+ K_1 &= IM\big[1-(j+1)/L+(k+2j)/L^2+O(L^{-3})\big].
+ \end{aligned} \tag{4}
+\]
+第二行对每个对数权函数 $w$ 用了 $\int(-xf')w=\int f(w+xw')$，无需对误差项求导。
+
+\key{改变概率测度}\quad 对每个只有有限个非零分量的允许向量，赋予概率 $\exp(-tZ-F)$，其中 $Z=\sum_j m_j\lambda_j$。先对有限个坐标求和再取极限，可知总概率为一，各坐标相互独立。事实上，单个坐标的归一化因子为 $\sum_{0\le m<q}e^{-m t\lambda_j}=\exp f_q(t\lambda_j)$，所有因子的乘积为 $\exp F_q(t)$。因此
+$\EE_t Z=-F'(t)=K_1/t$ 且 $\operatorname{Var}_t Z=V/t^2>0$。由式 (4) 和指数衰减，均值从无穷大连续严格地降至零。给定 $T>0$，取满足 $\EE_t Z=T$ 的唯一解 $t=t_q(T)$，记
+\[
+ S=F+tT=F+K_1 .
+\]
+我们先证明，当 $T\to\infty$ 时，
+\[
+                       \log C_q(T)=S+O(M^{2/3}).                   \tag{5}
+\]
+对概率权重求和立即得到 $C_q(T)\le e^S$。为证下界，取 $s=t(1+M^{-1/3})$。在 $[t,s]$ 上对 $F''$ 积分。该区间的相对长度趋于零，$K_2\sim 2IM$ 一致成立，故
+\[
+ t(T-\EE_s Z)\sim 2IM^{2/3},\qquad t^2\operatorname{Var}_s Z=O(M).
+\]
+由切比雪夫不等式，固定充分大的 $D$ 后，当 $T$ 充分大时，事件 $tT-DM^{2/3}\le tZ\le tT$ 的概率至少为 $1/2$。在这个事件上消去概率权重。由凸性 $F(s)+sT\ge S$，因此 $C_q(T)\ge\tfrac12\exp(S-(s/t)DM^{2/3})$。
+
+\key{在同一阈值处比较}\quad 利用式 (4) 和式 (5)，得到
+\[
+ \begin{aligned}
+ \log T&=2L-\log L+\log I-(j+1)/L+O(L^{-2}),\\
+ \log C_q(T)&=2\sqrt{IT/L}\left(1-\frac{j}{2L}+O(L^{-2})\right).
+ \end{aligned} \tag{6}
+\]
+两个量 $L_q,L_\infty$ 均渐近于 $\tfrac12\log T$。令 $Y=L_q$，将两类乘积的第一行相减，先有 $L_\infty-Y=h+o(1)$，再代入即得 $h+O(1/Y)$。将第二行相除并用式 (2)，得到
+\[
+ \frac{\log C_\infty(T)}{r\log C_q(T)}
+     =1+\frac{\delta-h}{2Y}+O(Y^{-2}).
+\]
+在 $T=T_n$ 处有 $\log n\sim 2 I_q e^Y/Y$，故 $Y=\ell+O(\log\ell)$。正修正项有两个来源，对数矩增加了 $\delta$，鞍点的对数尺度移动了负量 $h+o(1)$。式 (1) 得证。\fin
+
+\newpage
+\sect{4 \quad 更高精度与正则变化}
+\key{再求一项显式系数}\quad 沿用记号 $Y,T$，由式 (4)、(5) 将式 (6) 再展开一阶，
+\[
+ \begin{aligned}
+ L_\infty &=Y+h-d/Y+O(Y^{-2}),\\
+ \log\left(\frac{\log C_q(T)}{2\sqrt{IT/L}}\right)
+    &=-\frac{j}{2L}+\frac{k/2-j^2/4+1/8}{L^2}+O(L^{-3}).
+ \end{aligned}
+\]
+第一行来自 $2(L_\infty-Y)-\log(L_\infty/Y)-2h+\delta/Y=O(Y^{-2})$。第二行左端等于 $(F+K_1)/(2IM)$ 的对数减去 $K_1/(IM)$ 的对数的一半，另有 $O(M^{-1/3})$ 的误差。将 $\infty$ 和 $q$ 的第二行相减，加上 $\tfrac12\log(Y/L_\infty)$，利用式 (2) 再取指数。式 (1) 左端即为 $1+d/Y+e/Y^2+O(Y^{-3})$，其中
+\[
+ e=d(1/2-j_\infty)+(h^2+\delta^2)/4+\delta\log q/2+d^2/2.
+\]
+当 $q=2$ 时，$e=d(1/2-j_\infty)+(35/32)\log^2 2$。由式 (4)、(5) 有 $Y=\ell+\log\ell-\log(2I_q)+O(\log\ell/\ell)$，故
+\[
+ \frac{\log a_q(n)}{r\log n}
+ =1+\frac d\ell+\frac{e+d\log(2I_q)-d\log\ell}{\ell^2}
+             +O\left(\frac{(\log\ell)^2}{\ell^3}\right).              \tag{7}
+\]
+
+\key{定理 2}\quad 设 $q$ 有限或为 $\infty$。在 $K_1(t)/t=T$ 的解处，定义
+\[
+ B=-\frac1V+\frac{K_3}{2V^2}+\frac{K_4}{8V^2}
+                         -\frac{5K_3^2}{24V^3},\qquad
+ R_q(T)=\frac{\exp(S+B)}{\sqrt{2\pi V}}.
+\]
+当实数 $T\to\infty$ 时，包括计数发生跳跃的各个点，均有
+\[
+ C_q(T)=R_q(T)\big(1+O_q(M^{-2})\big).                              \tag{8}
+\]
+对有限的 $q$，取 $R_q(T_*)=n$ 在充分大区间上的解 $T_*$。则
+\[
+ a_q(n)=R_\infty(T_*)\big(1+O_q((\log n)^{-2})\big),\qquad
+ \lim_{n\to\infty}\frac{a_q(\lfloor cn\rfloor)}{a_q(n)}=c^r
+                 \quad(c>0).                                         \tag{9}
+\]
+\key{由式 (8) 推出式 (9)}\quad 令 $\Phi_q=\log R_q$。由于 $\rd t/\rd T=-t^2/V$、$S'(T)=t$ 且 $tK_m'(t)=mK_m-K_{m+1}$，式 (3) 给出 $\Phi_q'(T)=t_q(1+O(1/M))$。因此 $\Phi_q$ 最终严格递增且趋于无穷。在这一分支取 $G=\Phi_\infty\circ\Phi_q^{-1}$。由 $t_\infty/t_q\to e^{-h}$ 得 $G'\to r$。在 $T_n$ 处，两类 $M$ 均与 $\log n$ 同阶。根据式 (8) 和 $G'$ 有界，$\log a_q(n)=G(\log n)+O((\log n)^{-2})$。作差并用中值定理即得结论。\fin
+
+\key{短区间}\quad 对任意满足 $m/n\to0$ 且 $(m/n)\log^2 n\to\infty$ 的正整数 $m=m(n)$，还有
+\[
+ a_q(n+m)-a_q(n)\sim r(m/n)a_q(n).
+\]
+事实上，两个 $G$ 值之差渐近于 $r\log(1+m/n)\sim rm/n$，而两处的误差之和为 $o(m/n)$。两边取指数即得。
+
+\newpage
+\sect{5 \quad 特征函数在不同频段的估计}
+以下证明式 (8)。在鞍点参数对应的概率测度下，令 $W=t(Z-T)$，$\phi(u)=\EE_t e^{iuW}$。则
+\[
+ e^{-S} C_q(T)=\EE_t g(W),\qquad g(w)=e^w\ind_{\{w\le0\}},\qquad
+ \phi(u)=\exp\{F(t(1-iu))-F(t)-iuK_1\}.                              \tag{10}
+\]
+这里 $F$ 中的对数由右半平面内绝对收敛的 $f$ 的级数定义。仅在固定频率上作正态近似，还不足以控制 $g$ 在零处的跳跃。
+
+\key{选取一段权重}\quad 记 $x_j=t\lambda_j$，$\mathcal J=\{j:1\le x_j\le2\}$，并令
+$\rho(z)=\min_{k\in\ZZ}|z-2\pi k|$。由素数定理，$|\mathcal J|\sim M$，相邻点的间距及两端的空隙均为 $O(1/M)$。这是因为 $x_{j+1}-x_j=t\log p_{j+1}$，而当 $X$ 充分大时，这一段及其相邻的两个素数都在 $[X/2,3X]$ 内。对于每个 $j\in\mathcal J$，坐标 $m_j$ 取 $0$ 和 $1$ 的概率 $b_0,b_1$ 均有统一正下界。展开模平方得
+\[
+ 1-|\EE_t e^{iu x_j m_j}|^2\ge 2 b_0 b_1(1-\cos(ux_j))\gg \rho(ux_j)^2 .
+\]
+于是由独立性，
+\[
+ |\phi(u)|\le \exp\left(-c_1\sum_{j\in\mathcal J}\rho(ux_j)^2\right).
+                                                                        \tag{11}
+\]
+
+\key{低频和中频}\quad 当 $|u|\le1$ 时，式 (11) 中的和 $\gg Mu^2$。当 $|u|\ge1$ 时，$\int_1^2\rho(ux)^2\,\rd x$ 有统一正下界。这一积分在紧区间上连续且为正，在无穷远处趋于正的周期平均值。把 $[1,2]$ 中各点分配给段内最近的节点 $x_j$。利用利普希茨估计，将被积函数换成相应节点上的值只使积分改变 $O(|u|/M)$。每个节点所占区间长为 $O(1/M)$，故取充分小的 $c_0>0$ 后，$1\le |u|\le c_0 M$ 时式 (11) 中的和 $\gg M$。
+
+\key{高频}\quad 若 $c_0 M\le |u|\le M^2$，令 $v=t|u|$，则 $c_0/L\le v\le X/L^2$。相邻相位之差的绝对值为 $v\log p_{j+1}$。在所有整数 $m\in[X/2,3X]$ 中，满足 $\rho(v\log m)\le L^{-3}$ 的个数至多为
+\[
+ O\big((1+v)(1+X/(vL^3))\big)=O(X/L^2)=o(M).
+\]
+这是因为只涉及 $O(1+v)$ 个 $2\pi$ 的倍数，且 $v\log x$ 在该区间的导数至少为 $v/(3X)$。故至少有常数乘 $M$ 对相邻相位，其中至少一个端点距 $2\pi\ZZ$ 超过 $1/(2L^3)$。每个端点至多用两次，因而式 (11) 中的和 $\gg M/L^6$。这里不需要短区间内的素数分布估计。
+
+\key{积分界}\quad 取 $A=M^2$，$u_0=M^{1/30}/\sqrt V$。对上述三段估计分别积分，任取 $b=0,1$ 及固定 $D>0$ 均有
+\[
+ \int_{-A}^A |u|^b|\phi(u)|\,\rd u=O(M^{-(1+b)/2}),\qquad
+ \int_{u_0<|u|\le A}|\phi(u)|\,\rd u=O_D(M^{-D}).                    \tag{12}
+\]
+
+\newpage
+\sect{6 \quad 端点跳跃和高斯积分}
+\key{平滑处理}\quad 取独立随机变量 $H$，其密度正比于
+$(\sin(z/4)/(z/4))^4$。则 $\EE|H|<\infty$。将四个 $[-1/4,1/4]$ 上的均匀分布卷积，再用傅里叶反演，可知 $H$ 的特征函数 $\psi$ 支撑于 $[-1,1]$。由式 (12)，$W+H/A$ 的密度为 $O(M^{-1/2})$。对长度为 $b$ 的闭区间 $J$，将两端各扩大 $1/A$，在 $|H|\le1$ 的事件上利用独立性，得到
+\[
+ \PP(W\in J)\le C(b+A^{-1})M^{-1/2}.
+\]
+这个估计也适用于 $b=0$。对任意平移量 $y$，$|g(w+y)-g(w)|$ 至多是 $g$ 的变差测度在两点间闭线段上的质量。总变差为 2，其中包括零点处大小为 1 的跳跃。先对 $W$ 求期望，所得上界为 $2 C(|y|+A^{-1})M^{-1/2}$。再对 $y=H/A$ 取平均，可知在式 (10) 中将 $W$ 换成 $W+H/A$ 只带来 $O(A^{-1}M^{-1/2})$ 的误差。
+
+利用傅里叶反演，平滑后的期望为
+\[
+ \frac1{2\pi}\int_{-A}^A \frac{\phi(u)\psi(u/A)}{1-iu}\,\rd u .
+\]
+这里 $(1-iu)^{-1}=\int_{-\infty}^0 e^{(1-iu)w}\,\rd w$。由 $|1-\psi(u/A)|\le |u|\EE|H|/A$ 和式 (12)，将 $\psi$ 换成 1 的误差为 $O(1/(AM))$。再将积分限制到 $|u|\le u_0$，产生的误差小于 $M$ 的任意固定负次幂。
+
+\key{中心区域的展开}\quad 令 $z=\sqrt V u$。式 (10) 中 $\phi$ 的指数为
+\[
+ -z^2/2+\sum_{m=3}^5 K_m(iu)^m/m!+O(M|u|^6).
+\]
+事实上，$f$ 中 $e^{-lx}$ 的系数在重数不限时为 $1/l$，否则为 $(1-q\ind_{\{q\mid l\}})/l$。对 $u$ 求六阶导数后各项绝对值的和至多为常数乘 $K_{6,\infty}(t)=O(M)$。
+
+提出 $e^{-z^2/2}$。赋予 $K_m(iu)^m$ 权重 $m-2$，赋予分母展开中的 $(iu)^b$ 权重 $b$。将指数函数与 $(1-iu)^{-1}$ 展开至总权重三。权重 $w$ 的项至多为 $O(M^{-w/2})$ 乘关于 $|z|$ 的多项式。在 $|z|\le M^{1/30}$ 上，指数中三至五阶项的和一致趋于零，其量级为 $O(M^{-1/2}(|z|^3+|z|^5))$，六阶余项为 $O(M^{-2}|z|^6)$。使用三阶泰勒公式和几何级数的余项可知，在恢复高斯因子前，舍去项的总量为 $O(M^{-2}(1+|z|^{20}))$。
+
+奇权重项由对称性积分为零。其余保留项为
+\[
+ 1+(iu)^2+\left(\frac{K_3}{6}+\frac{K_4}{24}\right)(iu)^4
+                    +\frac{K_3^2}{72}(iu)^6 .
+\]
+将高斯积分延拓到全实轴，尾积分可忽略。利用二、四、六阶矩 $1,3,15$，结果为 $(1+B+O(M^{-2}))/\sqrt{2\pi V}$。由于 $B=O(M^{-1})$ 且 $A=M^2$，平滑误差已包含在该余项中，$1+B$ 也可换成 $e^B$。这就证明了式 (8)。\fin
+
+\newpage
+\sect{7 \quad 怎样精确计算排名}
+本节算法可独立于渐近估计使用。主程序为 \texttt{code/primorial.py}，所有阈值和乘积都用整数运算处理。
+
+\key{求第 $n$ 个互异因子乘积}\quad 为统计不超过整数 $x$ 的互异因子乘积，先将不超过 $x$ 的素数阶乘按下标奇偶分成两组。分别生成组内所有不超过 $x$ 的子集乘积，包括 $1$，排序得列表 $U$ 和 $W$。所求个数为
+\[
+ \sum_{u\in U}\#\{w\in W:w\le\lfloor x/u\rfloor\}.
+\]
+每次将搜索上界乘以 $2^{16}$，直到个数至少为 $n$。在上界处生成的两个列表可供整个二分过程使用。在乘积矩阵的每一行，二分查找还能给出不超过试探值的最后一项和大于试探值的第一项，若这些项存在。取各行对应的最大值与最小值，就能用实际相邻的乘积缩小区间，或在邻项排名恰为 $n$ 时终止。由此得到 $q=2$ 时的 $x=e^{T_n}$。
+
+\key{统计允许重复的乘积}\quad 令 $J=\#\{j:P_j\le x\}$，选择内存参数 $m\ge1$。从 $A_0=(1)$ 出发，$A_j$ 只保留用 $P_1,\ldots,P_j$ 构成且不超过 $x$ 的前 $m$ 个最小乘积，不足时全部保留。它是两个递增序列的截断归并
+\[
+               A_j=\operatorname{merge}_{m,x}(A_{j-1},P_j A_j).
+\]
+第一列的第 $j$ 个重数为零，第二列为正。由于 $P_j>1$，后一列可以从已经生成的输出中读取。任何被舍弃的旧前缀已有 $m$ 个更小的旧前缀，因此即使再乘后面的因子，也无法重新进入保留的列表。
+
+将每个乘积分配给它的前缀首次被舍弃的下标 $j$。始终保留的乘积贡献 $|A_J|$。每当 $A_j$ 存满 $m$ 项，记 $z=\max A_j$。用下标大于 $j$ 的因子生成所有满足 $y\le x/(z+1)$ 的后缀乘积。对每个这样的 $y$，累加
+\[
+        \sum_{k\ge0}\#\{a\in A_{j-1}: a\le x/(yP_j^k)\}-m .          \tag{13}
+\]
+这是因为保留的 $m$ 项都能与 $y$ 配对，其余计入的前缀均在第 $j$ 步首次被舍弃。反过来，被舍弃的前缀至少为 $z+1$。若 $P_j>z$ 且 $A_j=A_{j-1}$，减去 $m$ 后只有正的 $k$ 有贡献，故只需枚举 $y\le x/P_j$。
+
+\key{例子}\quad 取 $x=30$ 和 $m=2$。三个列表 $A_1,A_2,A_3$ 均为 $(1,2)$。在 $j=1$ 处首次被舍弃的乘积为 $4,8,16,24$，在 $j=2$ 处为 $6,12$，在 $j=3$ 处为 $30$。于是计数为 $4+2+1+2=9$。
+
+\key{复杂度}\quad 设 $C=C_\infty(\log x)$。每个 $j$ 至多有 $C/m$ 个这样的后缀，因为每个后缀与保留的 $m$ 个前缀配对，生成的乘积互不相同。按因子递增顺序深度优先遍历，遇到过大的因子即停止，平均每个后缀只需常数次操作。生成素数阶乘后，允许重复使用因子时的计数算法共需要
+\[
+ O\big(J[m+(1+C/m)\log(2x)\log(2m)]\big)
+\]
+次整数运算，存储 $O(m+J+\log(2x))$ 个整数。这里将每次工作整数上的运算计为一步，不必存储长达 $C$ 的列表。
+
+\newpage
+\sect{8 \quad 数据检验与收敛速度}
+取 $q=2$，令 $b(n)=\log a(n)/\log n$，$D(n)=(b(n)/\sqrt 2-1)\log\log n$。
+由定理 1，$D(n)\to 3\log 2/4=0.51986\ldots$。下表后两列给出带符号相对误差 $\widehat a(n)/a(n)-1$。先在两类计数中都令 $B=0$ 使用式 (9)，再使用定理 2 给出的 $B$。
+\input{table.tex}
+
+\key{为什么数据看起来像幂函数}\quad 从 $10^4$ 到 $10^8$，在上表所列的十次幂处，$b(n)$ 始终在 $1.73$ 和 $1.75$ 之间。$D(n)$ 越过极限后，在这些抽样点上仍继续上升。即使 $n=10^{32}$，鞍点公式的数值估计仍给出 $b(n)\approx1.668$。仅凭这些有限数据无法确定极限。估计列使用浮点运算，未给出具体下标处的严格误差界。
+
+\key{交叉检验}\quad 前两列整数由第 7 节的算法得到。独立程序 \texttt{tests/binary\_check.py} 采用不同的分组和递减指针核对互异因子乘积的排名。对于允许重复的乘积，它统计严格小于端点的项数，再加上端点本身。将每个重数写为二进制后，各个 $P_j^{2^s}$ 至多取一次。程序将这些因子排序，对每一位的两种选择分别统计被舍弃的前缀。上述方法重现了表中全部整数，包括第 $10^8$ 项。
+
+第三种方法直接枚举单调不增的素数指数。它生成的三张表与资料 [1] 一致，分别包含 $10\,000$ 个互异因子乘积、$10\,000$ 个排名和 $10\,001$ 个不限重数的乘积。完整整数端点、复现命令、有理数系数检验和数值截断检验见 \Repo。
+
+\input{refs.tex}
+\end{document}
