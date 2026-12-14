@@ -19,7 +19,15 @@ Searches by A137550, the two pattern descriptions, Callan's conjecture, and the 
 | 6–8 | A uniform multiplicative asymptotic on positive compact weight intervals. | The mean of the order-$1/n$ correction vanishes. Summability controls the magnitude of the quotients. Iterating the near-Poisson transition bounds oscillations and yields a uniform Cauchy estimate. |
 | 9 | Normal limit and first two moments for records. | The real moment generating functions require only uniformity near weight one and continuity of the limiting quotient. Exponential moment bounds justify moment convergence. |
 
-The first four sections are independent of the asymptotic analysis. The mathematical proofs are in the [English](output/pdf/triangle.pdf) and [Chinese](output/pdf/triangle-zh.pdf) papers. The computational checks below are finite. There is no proof-assistant verification of this paper.
+The first four sections are independent of the asymptotic analysis. The mathematical proofs are in the [English](output/pdf/triangle.pdf) and [Chinese](output/pdf/triangle-zh.pdf) papers. An additional Lean proof covers the original recurrence and the equality of the two unweighted counts. The computational tests below that proof are finite.
+
+## Formal verification
+
+With Lean 4.33.1 on the path, run `sh formal/verify.sh --replay` from the problem directory. This uses only the standard distribution. All five modules compiled with warnings treated as errors and passed fresh kernel replay. The checked theorems use only `propext`, `Classical.choice` and `Quot.sound` or a subset of them.
+
+The proof of [`Barred.MO516096`](formal/Answer.lean) uses [the original five-position condition](formal/Pattern.lean), confirms the exact [multiset of successor states](formal/Profiles.lean), then uses an independent [discrete difference argument](formal/DIRECT.md) formalized in [History.lean](formal/History.lean). It constructs an example of the required integer array, proves uniqueness on the triangular region, and identifies the diagonal for every positive length.
+
+[`Barred.A137550`](formal/Words.lean) proves the counting equality for the word conjecture at every length, including zero. Both lists are characterized by their original predicates and proved free of duplicates. See [formal/README.md](formal/README.md) for a declaration map. The particular statistic-preserving bijection, the generating function, fixed-statistic polynomials, asymptotics and limit law remain written proofs.
 
 ## Independent checks
 
