@@ -1,0 +1,265 @@
+\def\PaperTitle{Locating primitive Pythagorean quadruples}
+\def\RunningTitle{Addresses in the quadruple tree}
+\input{layout.tex}
+\begin{document}
+\heading{Locating primitive Pythagorean quadruples}
+\key{Abstract.} We give a two-way address system for the tree of Rushall, Guttierez and McCarty. It recovers the exact ordered representative, handles ties and zero legs, and uses $O(\log h)$ integer operations for a compressed address at height $h$. At depth $k$ the least height is $1+\lfloor(k+1)^2/2\rfloor$ and occurs just once. We count all descendants at a specified distance, yielding direct conversion between a path and a breadth-first index.
+
+\sect{1 \quad The specified tree}
+Open Problem 2 of [1, p.~23] asks how to locate a given primitive Pythagorean quadruple in the authors' tree. The tree, its transformations, and the descent by inverse matrices are due to [1]. We use their tree throughout, with the root at depth zero and the height first. A point is an integer quadruple
+\[
+        q=(h,x,y,z),\qquad h^2=x^2+y^2+z^2,\qquad
+        \gcd(h,x,y,z)=1.                                           \tag{1}
+\]
+Take absolute values and permute the legs so that the odd leg is last. Indeed, reduction modulo four gives exactly one odd leg and odd $h$, since the all-even case violates primitivity. Keep the two even legs in their input order. We identify points up to signs and leg permutations, as in [1]. After normalization only a swap of $x,y$ is still possible.
+
+\key{Theorem 1.} The algorithm of Sections 2--3 returns the unique representative in the tree defined by [1, Figure 3] and its sequence of matrix labels from the root. Sections 5--6 give an invertible compression of the sequence. Both directions take $O(1+\log h)$ arithmetic operations on $O(1+\log h)$-bit integers. The description itself takes $O(1+\log h)$ bits, optimal in order in the worst case.
+
+\key{What the output means.} For instance, the two representatives discussed in [1, p.~19] lead to a single address. In the order of application,
+\[
+  (1,0,0,1)\xrightarrow{0}(3,2,2,1)\xrightarrow{2}(7,6,2,3)
+            \xrightarrow{0}(25,12,16,15).                            \tag{2}
+\]
+Thus the input $(25,16,12,15)$ has path $(0,2,0)$, depth three and index nine with our numbering. Sorting the even legs at every node would change the matrices in this path. We retain the authors' orientation. For an exact-membership question, compare the input with the returned representative.
+
+\key{Two notions of location.} The path is intrinsic to the labelled tree. A single integer position also needs an order on siblings. Sections 7--9 specify that convention and compute both conversions. The exponentially growing level widths explain why a global index can be much longer than a compressed path.
+
+\newpage
+\sect{2 \quad A rule using only the current point}
+Index $x,y,z$ by $2,3,4$, respectively. A letter is one of $0,2,3,4,23,24,34$, in this order. It denotes a subset $I$ of indices to negate, with $0$ the empty subset. Write $x_i$ for the three legs, $s_i=\sigma_i x_i$ for the signed legs and $\sigma_i=-1$ exactly on $I$. The seven matrices of [1] act by
+\[
+       t=h+\sum_i s_i,\qquad Q_I q=(h+t,\ (t-s_i)_i).               \tag{3}
+\]
+The root $o=(1,0,0,1)$ has just the child $q_*=Q_0o=(3,2,2,1)$. At any other point use a letter precisely when it passes the following tests.
+
+\key{Signs.} Never negate zero. When $x=y$ and exactly one of these two is negated, it must be $x$.
+
+\key{Output.} The three output legs must be nonnegative. Every nonroot leg is strictly below $h$, since a lone nonzero leg would give the root. Thus this test affects only two minus signs. For $\{i,j,k\}=\{2,3,4\}$ put
+\[
+        H_i(q)=h-x_j-x_k,\qquad H_i(Q_I q)=-s_i .                    \tag{4}
+\]
+A pair $jk$ is allowed by the output test precisely when $H_i(q)\ge0$. Equality makes output leg $i$ zero. Empty and single letters give only positive legs.
+
+\key{Agreement with [1, pp.~15--16].} If the previous point has no zero legs, (4) permits precisely the pairs complementary to indices in the incoming letter. Together with the four letters of size at most one this gives each printed row $M_I$. A zero in the previous $y$ adds $24$ since $H_3=0$, the published test $h=x+z$.
+
+No nonroot point reached this way has $x=0$. To create it would require letter $34$ at $H_2=0$, so the preceding point would already have had $x=0$. At $q_*$ both $H_2,H_3$ vanish, but the twin condition $x=y$ removes $3,34$ and leaves $24$. This gives $0,2,4,24$ as shown in Figure 3. The same twin deletion applies later. On the trivial boundary $y=0$, signs remove $3,23,34$, while $24$ fails since $x+z>h$. These are exactly the other exceptions of [1].
+
+The height strictly increases. With two minus signs, $t$ is the sum of the omitted leg and its $H_i$. Both cannot vanish at a nonroot point. All other cases give $t>0$ directly. The root edge increases height as well.
+
+\key{A useful distinction.} A zero input leg can make two signed formulas coincide, so one deletes the sign on that leg. A zero output leg instead gives a genuine boundary point. Keeping equality in the output test is essential to reach, for example, $Q_{24}q_*=(5,4,0,3)$.
+
+\newpage
+\sect{3 \quad Inversion and the orientation bit}
+Given any normalized nonroot $q$, compute
+\[
+ \delta=x+y+z-h,\qquad Rq=(h-\delta,\ (\delta-x_i)_i),\qquad
+ Pq=(h-\delta,\ (|\delta-x_i|)_i).                                   \tag{5}
+\]
+Record $I(q)=\{i:x_i>\delta\}$. It is the set of negative legs of $Rq$. Formula (5) is the signed inverse step of [1, pp.~11--14] before and after taking magnitudes. Direct substitution makes $R$ the two-sided inverse of $Q_0$. Both matrices are integral and preserve $h^2-\sum x_i^2$. Thus $P$ preserves (1), including primitivity, and $Q_{I(q)}Pq=q$.
+
+At least two legs are nonzero, so $h<\sum x_i\le\sqrt3 h$. Hence $0<h-\delta<h$. Also $\delta$ is even, preserving the parity slots. For legs $L\ge u\ge v$, we have $u>0$ and $2Lu>v^2$, so $L+u>h$. In particular $\delta>v$, excluding three minus signs. Repetition reaches $o$. If $Pq=o$, the signed last leg must be $+1$, since the other choice gives $q=o$.
+
+\key{Algorithm.} Walk up by $P$ without sorting. For each step store the raw letter and whether the two even legs of its parent are equal. Then read the records in reverse. Start with the identity permutation $\theta$ on slots $2,3$. At each step use the following rule.
+\[
+ \begin{aligned}
+ &\text{\lang{若父节点的两条偶数边相等且 }{If the parent is twin and }}\theta I\in\{3,34\},
+                         &&\theta\gets (2\ 3)\theta .\\
+ &\text{\lang{输出 }{Emit }} \theta I.&&
+ \end{aligned}                                                       \tag{6}
+\]
+Return the original normalized input with its two even legs permuted by the final $\theta$. In (2) the raw descent goes through $(7,2,6,3)$. In forward order the recorded letters are $0,3,0$. The middle step switches the bit.
+
+\key{Proof.} At a twin parent the switch fixes the parent. Simultaneously permuting the point and the letter commutes with (3), so the actual child is always $\theta$ applied to the raw child. Signs respect zero entries, (6) enforces the twin rule and all outputs are nonnegative. Conversely, (5) determines the preceding class and signs for any fixed orientation. By induction the actual parent is unique. If its even legs differ they determine the orientation. If equal, opposite signs have one allowed order, and equal signs give the same child on swapping. This also proves uniqueness of the word. A change of $\theta$ is needed at most once. Above a twin the entire path to the root is twin by (5). Below the first unequal pair a new twin cannot occur, since (3) would require equal magnitudes in its parent. \fin
+
+\newpage
+\sect{4 \quad The sharp depth bound}
+\key{Theorem 2.} At each depth $k$ a unique point minimizes height. Its height $m_k$ and the greatest possible depth for height at most $H\ge1$ are
+\[
+    m_k=1+\left\lfloor\frac{(k+1)^2}{2}\right\rfloor,\qquad
+    k_{\max}(H)=\left\lfloor\sqrt{2H-1}\right\rfloor-1.                \tag{7}
+\]
+Here $H$ is integral. In particular, the full word may be exponentially long in the input bit length.
+
+\key{Proof.} Take any child of height $h$ with legs $a\ge b\ge c$, sum $S$, and set $M=h-1$. We have $a\le M$ and $a+b>h$ by the preceding argument. The identity
+\[
+ M^2+(S-M)^2-h^2=2(M-a)(M-b)+2c(a+b-M)\ge0
+\]
+gives $2h-1\le(\delta+1)^2$. With parent height $g=h-\delta$ this becomes
+\[
+                          2(g-1)\le\delta^2 .                        \tag{8}
+\]
+A point at depth $k-1$ satisfies $k^2+1\le2g$ by induction, starting at $g=1$. Thus $\delta^2\ge k^2-1$ and the positive integer $\delta$ is at least $k$. Hence $2h\ge(k+1)^2$. Equality would force $\delta=k$ and $2g=k^2+1$. But $\delta$ is even, making the latter impossible. This yields (7) as a lower bound.
+
+Equality in the height bound forces the parent to be minimal too. Indeed if $\delta=k$ then $2g\le k^2+2$ by (8). If $\delta>k$ then $2g\le(k+1)^2+2-2(k+1)=k^2+1$.
+
+The minimizing points at even and odd depths, respectively, are
+\[
+ \begin{aligned}
+ \mathcal E_j&=(2j^2+2j+1,\ 2j^2+2j,\ 0,\ 2j+1) && (k=2j,\ j\ge0),\\
+ \mathcal O_j&=(2j^2+1,\ 2j^2,\ 2j,\ 1)         && (k=2j-1,\ j\ge1).
+ \end{aligned}                                                       \tag{9}
+\]
+Start at $\mathcal E_0=o$ and take $0$ to $\mathcal O_1$. From $\mathcal E_j$, $j\ge1$, the smallest child uses $2$ since $x>z$ and $y=0$. From $\mathcal O_j$ the pair $23$ is forbidden, and $24$ gives the smallest height since $x\ge y>z$. When $x=y$ the competing $34$ is excluded. Substitution gives $Q_2\mathcal E_j=\mathcal O_{j+1}$ and $Q_{24}\mathcal O_j=\mathcal E_j$. This proves attainment and uniqueness inductively. Inverting (7) gives $k_{\max}$. \fin
+
+\key{The other extreme.} The largest height $U_k$ occurs only at the all-$0$ word. It satisfies $U_0=1$, $U_1=3$ and $U_{k+2}=4U_{k+1}-U_k$. Indeed, on height and leg sum the all-positive step gives $(2h+S,3h+2S)$. Every other allowed letter decreases both outputs strictly relative to this choice. Induction proves the maximum, and eliminating $S$ gives the recurrence.
+
+\newpage
+\sect{5 \quad Skipping many inverse steps}
+At each iteration let $L\ge u\ge v$ denote the three magnitudes and retain their slot indices. This temporary ordering does not change the raw coordinates. Set
+\[
+      r=h-L>0,\qquad u^2+v^2=r(2h-r),\qquad \delta=u+v-r.             \tag{10}
+\]
+\key{Case I.} If $h<32r$, do one step. Then $2r\le h$ because $L\ge h/\sqrt3$. Also
+\[
+ 25\{u^2+v^2-(r+h/5)^2\}=(h-2r)(32r-h)+6hr+14r^2>0 .
+\]
+Consequently $\delta>h/5$ and the new height is less than $4h/5$.
+
+\key{Case II.} If $h\ge32r$, we have $2u^2\ge63r^2$. Set $K=\lfloor u/r\rfloor-3\ge2$. Exactly $K$ applications of (5) can be performed together. For $0\le l\le K$ put
+\[
+ \begin{aligned}
+  u_l&=u-lr,& v_l&=f_r^l(v),& f_r(s)&=|s-r|,\\
+  h_l&=(u_l^2+v_l^2+r^2)/(2r),& L_l&=h_l-r .
+ \end{aligned}                                                       \tag{11}
+\]
+The dominant slot is unchanged, while $u_l,v_l$ exchange slots on every step. Thus the endpoint can be written directly using the parity of $K$.
+
+\key{Verification.} Throughout, $u_l\ge3r$ and $0\le v_l\le u_l$. The latter follows inductively since $|v_l-r|\le u_l-r$ before the last step. We have $L_l>u_l$ and $h_l>u_l+v_l$. Multiplication by $2r$ reduces these to $(u_l-r)^2+v_l^2>2r^2$ and $(u_l-r)^2+(v_l-r)^2>r^2$. In the slots occupied by $L_l,u_l,v_l$, respectively, the signed inverse legs are
+\[
+                  u_l+v_l-h_l,\qquad v_l-r,\qquad u_l-r .             \tag{12}
+\]
+The first is negative and its magnitude is $h_{l+1}-r$ by (5). Formula (10) at the new point gives (11), proving the induction for $l<K$. At the endpoint $3r\le u_K<4r$, hence $h_K<33r/2\le33h/64$.
+
+There is no hidden orientation switch within a batch. The new dominant leg is strictly largest. If the two new minor magnitudes tie then $|v_l-r|=u_l-r\ge3r$, which requires $v_l=u_l$. Both minor signs are positive. Thus even a twin parent cannot require the correction in (6).
+
+\newpage
+\sect{6 \quad Coding and checking the compressed path}
+Write $v=qr+w$ with $0\le w<r$. The folded coordinate in (11) has the explicit form
+\[
+ v_l=\begin{cases}
+    v-lr & l\le q,\\
+    w & l>q,\ l-q\ \text{\lang{为偶数}{even}},\\
+    r-w & l>q,\ l-q\ \text{\lang{为奇数}{odd}}.
+ \end{cases}                                                         \tag{13}
+\]
+After the first $q$ decreases it alternates between $w$ and $r-w$, including when $w=0$. By (12) always negate the dominant slot. Additionally negate the slot holding $u_l$ exactly when $v_l<r$. The first $\min(q,K)$ letters are singletons, and the rest are periodic of period dividing two. A block $(B,c)$ means $c$ copies of a word $B$ of length one or two. At most three blocks suffice per batch, including a possible final letter.
+
+\key{Conversion.} Store blocks in upward order. Reverse both their order and the order within each $B$, then apply (6) to all letters of a batch with a single permutation. Case I keeps its own tie flag. This constructs the same word as unaccelerated descent.
+
+Each repeated block has a common negative slot $i$ in all its letters. Keep successive $0$ letters separate. A compressed word can be checked by the finite table in Section 7. The effect of one block pattern on a state is deterministic. A rejection occurs before the first repeated state, or all further repetitions lie on the resulting cycle and can be skipped by taking a remainder.
+
+\key{Decoding.} In a repeated block, $r=h-x_i>0$ stays fixed, by (3). On the other two slots a letter acts as
+\[
+             (a,b)\longmapsto(r+\sigma_b b,\ r+\sigma_a a).           \tag{14}
+\]
+A signed permutation in two dimensions has fourth power equal to the identity. Thus four applications of $B$ translate $(a,b)$ by a constant vector. For $c=4d+e$ apply $B$ first $e$ times, measure the displacement over four more copies, and add $d$ times that displacement to the point after $e$ copies. Recover height by (11) and set $x_i=h-r$. This takes constant arithmetic per block, with single copies handled by (3).
+
+\key{Cost.} Heights decrease geometrically, so there are $O(1+\log h)$ batches. A count in a batch taking $h$ to $g$ is at most $K\le\sqrt{2h/r}<\sqrt{33h/g}$. Encoding the counts with self-delimiting binary integers costs $O(1+\log(h/g))$ bits per batch. The logarithms telescope. Merging adjacent copies of a pattern cannot increase the order of this bound. Only $O(1+\log h)$-bit intermediates are needed, even including the four test copies. A gcd check by Euclidean division fits the same operation bound. Conversely (9) gives order $\sqrt H$ distinct inputs below height $H$, proving the worst-case bit lower bound in Theorem 1. \fin
+
+\newpage
+\sect{7 \quad A finite description of the address language}
+A state records whether $x=y$ (indicator $T_s$), whether $y=0$ (indicator $E_s$), and the signs of $H_2,H_3,H_4$ in (4). In the table a dot in a letter column means rejection. Other entries give the destination state. All states reached are accepting. The column $D$ will be used in Section 8.
+\begin{center}
+\small\setlength{\tabcolsep}{6.1pt}\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}rcccr|rrrrrrr@{}}
+\toprule
+$s$ &$T_s$ &$E_s$ &$H$ &$D_s$ & $0$ & $2$ & $3$ & $4$ & $23$ & $24$ & $34$\\
+\midrule
+\input{rows.tex}
+\end{tabular}
+\end{center}
+
+\key{Derivation.} Begin in row 0. The root step leads to row 1. Elsewhere test the letters as in Section 2. For each retained letter the child is twin just when the parent is twin and the two even signs agree. Indeed, $t-s_2=t-s_3$ forces the original magnitudes equal, and zero cannot carry a minus. The child is trivial just for $24$ at $H_3=0$. Apply (4) for the new signs. These operations reproduce the table and give no further states. Each state is reached by depth four.
+
+\key{Minimality.} The pairs with identical sets of next letters are $(2,5)$, $(1,10)$, $(7,11)$, $(9,13)$ and $(12,15)$. The continuation $(0,3)$ distinguishes the first pair, and $(24,3)$ distinguishes each of the other four. Thus no two states can be identified by a deterministic recognizer. A total automaton needs one more rejecting state.
+
+\key{Example.} The word in (2) visits states $0,1,3,6$. The word $(0,24)$ ends in state 5. Appending $2,24$ returns there. Iteration gives the even-depth minimum $\mathcal E_j$ in (9) the address
+\[
+                     0,\ 24,\ (2,\ 24)^{j-1}\qquad (j\ge1).          \tag{15}
+\]
+For $j=10^{1000}$ the address has $2\cdot10^{1000}$ letters. The implementation locates and checks the point using just three blocks. Expanding takes at least one output operation per letter.
+
+\newpage
+\sect{8 \quad Counting descendant words}
+Let $N_s(n)$ count words of length $n$ starting at state $s\ne0$. For a vector $f$ on these fifteen states let $Af$ sum the values at all destinations of a row, counting letters with multiplicity. Then $N(n)=A^n\mathbf1$. In addition to $T,E$, use
+\[
+ \begin{aligned}
+ B_s&=\mathbf1_{\{s=4\}},&
+ C_s&=\mathbf1_{\{s\in\{1,11,12,13\}\}},\\
+ W&=2\mathbf1-T-E,& D&=AW-5W .
+ \end{aligned}                                                       \tag{16}
+\]
+Here $B$ marks a twin permitting $23$ and $C$ marks $H_3=0$. The twin and trivial subtrees were described in [1, pp.~20--22]. The following identities account for the remaining vertices as well.
+
+\key{Theorem 3.} Let $P_0=0,P_1=1,P_{n+2}=2P_{n+1}+P_n$ be the Pell numbers, let $G_n=(5^n-1)/4$ and $R_n=3^{\lfloor n/2\rfloor}$. Then
+\[
+ 2N_s(n)=5^n W_s+G_nD_s+P_{n+1}T_s+P_nB_s
+         +R_n\begin{cases} E_s& n\ \text{\lang{为偶数}{even}},\\ C_s& n\ \text{\lang{为奇数}{odd}}.\end{cases}
+                                                                         \tag{17}
+\]
+\key{Proof.} Directly summing the rows of Section 7 gives
+\[
+ AD=D,\qquad AT=2T+B,\qquad AB=T,\qquad AE=C,\qquad AC=3E .             \tag{18}
+\]
+For example row 12 goes to $6,3,7,8,5,9$. Their $W$ values sum to $11$, so $D_{12}=11-10=1$. Their $D$ values sum to $-2+0+0+0+1+2=1$. For the last four identities, each twin has two twin successors plus the extra $23$ at state 4, and exactly one leads to state 4. Every $C$ row has one edge to state 5, which in turn has three edges to $C$ rows. No other row contributes to these counts.
+
+Apply $A^n$ to $2\mathbf1=W+T+E$. The $W$ component gives $5^n W+G_nD$ by the first identity. The next two give the Pell terms and the last two give alternating powers of three. This proves (17). \fin
+
+For the width $L_k$ of the whole level, $L_0=1$ and $L_k=N_1(k-1)$ for $k\ge1$. Using $D_1=B_1=E_1=0$ and $W_1=T_1=C_1=1$, we obtain
+\[
+  2L_k=5^{k-1}+P_k+
+  \begin{cases} 3^{k/2-1}&k\ \text{\lang{为偶数}{even}},\\0&k\ \text{\lang{为奇数}{odd}}.\end{cases}       \tag{19}
+\]
+
+\newpage
+\sect{9 \quad A single index and its inverse}
+Our numbering is zero-based in order of length, breaking ties by lexicographic order on the seven letters of Section 2. The level generating function follows from (19),
+\[
+ \sum_{k\ge0}L_k z^k
+ =1+\frac12\left(\frac{z}{1-5z}+
+                   \frac{z}{1-2z-z^2}+\frac{z^2}{1-3z^2}\right).       \tag{20}
+\]
+In particular $L_k\sim 5^{k-1}/2$. For $n\ge0$, let $J_{n+1}$ be the first index at depth $n+1$. Summing (19) gives
+\[
+ J_{n+1}=1+\frac12\left(G_n+\frac{P_n+P_{n+1}-1}{2}
+                               +\frac{R_n-1}{2}\right).               \tag{21}
+\]
+Here $\sum_{i=1}^nP_i=(P_n+P_{n+1}-1)/2$ follows by telescoping the Pell recurrence. The two geometric sums give the other terms. For the root set $J_0=0$.
+\begin{center}
+\small\renewcommand{\arraystretch}{1.07}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$k$ & $J_k$ & $L_k$ & Twins & Trivial & $m_k$\\
+\midrule
+\input{widths.tex}
+\end{tabular}
+\end{center}
+\key{Rank.} Start at $J_k$ and follow the word. The first letter is forced if $k>0$. At each remaining letter, let $n$ be the number of letters left after that step. For each smaller allowed choice, add $N_s(n)$ with $s$ the destination of that choice. These counts partition the words lying strictly before the chosen word at their first differing letter. For (2), add three words beginning $0,0$ to $J_3=6$ to obtain index nine.
+
+\key{Unrank.} Subtract whole level sizes until the residual index lies in a level. At each branch subtract the same successive counts until reaching the one containing the residual index. This inverts rank by disjointness and exhaustion. Both procedures take $O(1+k)$ arithmetic operations on $O(1+k)$-bit integers. Keep $5^n,R_n,P_n,P_{n+1}$, updating by small multipliers or exact divisions and the reversible Pell recurrence. By (20) an index at large depth $k$ itself needs order $k$ bits.
+
+\newpage
+\sect{10 \quad Reproduction and proof boundaries}
+\key{Inputs.} The programs in \Repo\ use integer arithmetic. The package includes the two paper sources, the complete state table and level counts through depth 100. Run the following from the problem directory using Python 3.10 or later.
+\begin{quote}\small\ttfamily
+python3 code/address.py find 25 16 12 15 --plain\\
+python3 code/address.py seek 9\\
+python3 code/address.py count 8\\
+python3 tests/check.py\\
+python3 tests/artifacts.py
+\end{quote}
+Omit \texttt{--plain} to obtain blocks without expanding or ranking the word. The core functions work with integers directly, independently of any decimal input or output limits in the interpreter.
+
+\key{Independent finite tests.} A separate generator transcribes the incoming-letter rules of [1, p.~15]. Through depth eight it gives 49,197 distinct classes including the root. We compare each ordered point, each outgoing label and destination state, both versions of the inverse and both index conversions. A second test solves $a^2+b^2=h^2-c^2$ by matching integer squares. The resulting 8,706 classes through height 501 agree with the matrix tree.
+
+Further tests include 9,888 signed and permuted inputs through height 51, three thousand parametrized inputs for the jump formulas, and exact transfer counts for all states through distance 1,000. The minimum ray is tested up to depth $2\cdot10^{10000}$ at selected points. None of these finite cutoffs is used in the general proofs.
+
+\key{Formal results.} Run \texttt{sh formal/verify.sh --replay} with Lean 4.33.1. Starting with a normalized point satisfying (1) and the parity conditions, \texttt{Address} proves that the uncompressed locator returns the unique admissible point and path. It stores the last label first. \texttt{Depth} proves both height bounds, attainment and uniqueness. \texttt{States} and \texttt{Counts} prove the transition table for (3)--(4), absence of duplicate words, and both count formulas. \texttt{Batch} proves the raw jump, the alternating tail and the height contractions. The comparison to the printed rules, state minimality, block serialization and decoding, cost bounds, index algorithms and correspondence to Python are justified in the text or tested separately.
+
+\sect{Source}
+\refitem{1}{Jeff Rushall, Marcela Guttierez and Viola McCarty.
+\href{https://math.colgate.edu/~integers/u73/u73.pdf}{On the Complete Tree of Primitive Pythagorean Quadruples}.
+\emph{Integers} \textbf{20} (2020), \#A73.
+\href{https://math.colgate.edu/~integers/u73/u73.pdf\#page=23}{Open Problem 2, p.~23}.
+\href{https://doi.org/10.5281/zenodo.10792556}{doi:10.5281/zenodo.10792556}.}
+\end{document}
