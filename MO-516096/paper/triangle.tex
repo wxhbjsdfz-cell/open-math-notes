@@ -1,0 +1,311 @@
+\def\PaperTitle{A bijection for the A137550 triangle}
+\def\RunningTitle{Barred patterns, words and records}
+\def\Seq{A137550}
+\input{layout.tex}
+\begin{document}
+\heading{A bijection for the A137550 triangle}
+\key{Abstract.} We prove the triangular recurrence proposed in MathOverflow question 516096 for permutations avoiding $\pattern$. Our bijection with the words in David Callan's 2012 OEIS comment equates the number of nonrecords with the number of nonzero letters. We obtain a bivariate ordinary generating function, polynomial formulas at fixed numbers of nonrecords, and a multiplicative asymptotic estimate. The number of records in a uniform avoiding permutation has a Gaussian limit after centering and scaling.
+
+\sect{1 \quad Two conjectures about the same sequence}
+A permutation $\pi$ belongs to $\mathcal P_n$ if every triple of positions $i<j<k$ with $\pi_j<\pi_k<\pi_i$ has witnesses $j<l<m<k$ such that
+\[
+             \pi_j<\pi_k<\pi_i<\pi_m<\pi_l .
+\]
+This is avoidance of the barred pattern $\pattern$. For instance, $31542$ is allowed, but $312$ is forbidden. The triple in $31542$ at positions $1,2,5$ has witnesses $3,4$. A \emph{record} is larger than everything to its left. In particular the first entry is a record. Let $\NR(\pi)$ count the other entries.
+
+Pudwell's sequence A137550 [1] counts these permutations. Her prefix enumeration scheme [2, Section 5.1, Figure 19] already gives a way to enumerate this class. The question in [3] asks whether a specific two-row recurrence gives the same numbers for every $n$. Callan's comment in [1] suggests another description.
+
+Let $\mathcal W_n$ consist of words $w_0\cdots w_{n-1}$ of integers with $0\le w_i\le i$. If $a,b$ are consecutive positive letters in the subsequence of positive letters, and $k$ zeros separate them, require
+\[
+                    b\le k\quad\text{or}\quad b>a+k .                \tag{1}
+\]
+This includes the strict increase of adjacent positive letters when $k=0$. Write $\nz(w)$ for the number of positive letters. Both empty objects are allowed.
+
+\key{Theorem 1.} There is a bijection $\mathcal P_n\to\mathcal W_n$ with $\NR(\pi)=\nz(w)$. Put $A_n(u)=\sum_{\pi\in\mathcal P_n}u^{\NR(\pi)}$. Then $A_n(u)=T_u(n,n)$, where $T_u(0,0)=1$ and
+\[
+\begin{aligned}
+ T_u(n,1)&=T_u(n-1,n-1) &&(n\ge1),\\
+ T_u(n,2)&=(1+u)T_u(n-1,1) &&(n\ge2),\\
+ T_u(n,k)&=T_u(n,k-1)+(1+u)T_u(n-1,k-1)-T_u(n-1,k-2)
+       &&(3\le k\le n).
+\end{aligned}                                                          \tag{2}
+\]
+Taking $u=1$ proves the proposed recurrence. In order $n=0,1,\ldots$, the totals start
+\[
+         1,1,2,5,14,43,144,522,2030,8398,36714,\ldots
+\]
+
+\newpage
+\sect{2 \quad Where can a new minimum go?}
+Deleting the minimum and standardizing preserves membership in $\mathcal P$. It cannot remove either witness to a surviving triple because the witnesses are its two largest entries. Hence every permutation in this class has a unique construction by inserting successive new minima. Number the gaps from $0$ to $n$, according to the number of entries before each.
+
+\key{Active gap criterion.} Let $P$ be the maximum on the left of a gap, or zero for an empty left side. Let $y$ be the first nonrecord on the right in the current permutation, or $+\infty$ if none exists. Insertion is allowed exactly when $P<y$.
+
+\key{Proof.} If $y<P$, the triple consisting of $P$, the new minimum and $y$ has no descending pair available between its last two entries. All intervening letters are records. Conversely any new triple must have the inserted minimum in the middle. Its last letter lies below $P$, so cannot be a record. When $P<y$, it must occur strictly after $y$. A record larger than $y$ precedes $y$, and it must be to the right of the gap since $P<y$. That record and $y$ give the required witnesses. If there is no $y$, no new triple is possible. \fin
+
+\key{Groups.} Group the active gaps by their first following nonrecord, using one group for the sentinel at infinity. Ignore empty groups. The sizes in left-to-right order form a list $(a_1,\ldots,a_d)$. The empty permutation starts at $(1)$. Gap zero is always in the first group. The possible moves are
+\[
+\begin{array}{@{}ll@{}}
+ \gap & (a_1+1,a_2,\ldots,a_d),\\
+ \text{split, }1\le r<a_1 & (1,r,a_2,\ldots,a_d),\\
+ \text{update }i>1,\ 1\le r\le a_i & (a_1,\ldots,a_{i-1},r,a_{i+1},\ldots,a_d).
+\end{array}                                                            \tag{3}
+\]
+Here $\gap$ inserts at the front. Otherwise choose the active gap leaving $r$ active gaps from it to the end of its group, counting the chosen gap.
+
+To verify (3), front insertion adds a record and keeps every former active gap. For a nonfront insertion, the new letter is a nonrecord. Earlier gaps of the same group now look toward this minimum and become inactive, except for gap zero. The gap just after the inserted letter has the old prefix maximum and old next nonrecord after relabeling. All later gaps retain their status, as do earlier groups. Inactive gaps whose next nonrecord changes can only face a smaller value. This proves the rule, including its uniqueness for each specified move.
+
+For example, in $132$ the only nonrecord is $2$. Gaps $0,1$ both look toward it, with prefix maxima $0,1$. Gap $2$ is blocked by $3$, while gap $3$ looks toward infinity. Thus the groups are $(2,1)$ and the three possible moves are front, split to one, and update the last group to one.
+
+Every split creates a group immediately after the first. All groups except the first persist and can only shrink. Front insertions count records, since later insertions of a minimum cannot change the record status of older letters.
+
+\newpage
+\sect{3 \quad A final letter explains the triangle}
+For $1\le b\le n$ let $T_u(n,b)$ count words $w\in\mathcal W_n$ for which appending $b$ gives a legal word. Give $w$ weight $u^{\nz(w)}$, leaving the appended letter unweighted. We call $b$ the sentinel. Write $T_u(0,0)=1$.
+
+The sentinel $n$ is always allowed. In fact if the last positive letter is $a$ followed by $k$ zeros, then $a\le n-1-k$. Thus $T_u(n,n)$ is the weight of the entire word class. For sentinel $1$ the original word must end in zero, and this is sufficient. Deleting that zero leaves an arbitrary word of length $n-1$.
+
+\key{One backward step.} Suppose $b>1$. If the final letter of $w$ is zero, delete that zero and decrease $b$ by one. This preserves (1) exactly, since $b-k$ does not change. The operation is also reversible when there is no earlier positive letter. If the final letter is positive, say $a$, then $1\le a<b$ and deletion simply changes the sentinel to $a$. The two possibilities give
+\[
+      T_u(n,b)=T_u(n-1,b-1)+u\sum_{a=1}^{b-1}T_u(n-1,a).
+                                                                        \tag{4}
+\]
+Setting $b=2$ and taking differences for $b\ge3$ proves (2) for words. For example, the first four nonempty rows at $u=1$ are
+\[
+ (1),\qquad (1,2),\qquad (2,2,5),\qquad (5,4,6,14).
+\]
+
+\key{The path of a word.} Start with $w$ followed by $n$, and apply these backward steps until the sentinel is $1$. Remove the terminal $01$, leaving a smaller word $w'$ of length $j$. Read the steps in forward order. The first type is an unmarked unit step. The second type is a marked step of size $b-a\ge1$. A marked step of size one remains distinct from an unmarked one.
+
+If $n\ge1$ and there are $m$ steps, of which $h$ are marked, we have
+\[
+ m+j+1=n,\qquad \sum_{\text{steps}} \text{size}=n-1,\qquad
+ \sum_{i=1}^{h} e_i=j,\qquad \nz(w)=\nz(w')+h,                        \tag{5}
+\]
+where $e_i$ is the size of the $i$th marked step minus one. Indeed the sentinel runs from $1$ to $n$, and subtracting one per step leaves total excess $j$.
+
+Conversely, start with $w'01$. For each unmarked step replace the last letter $a$ by $0,(a+1)$. For a marked step of size $d$, append $a+d$. The sentinel bound is preserved because cumulative excess is at most $j$. The final sentinel is $n$ and is removed. If there are no marks then $j=0$ and the result consists of $n$ zeros. The length-zero case is treated separately throughout.
+
+Thus a word other than the all-zero word is specified by a smaller word, the marked positions among $m$ steps, and the excesses on those positions.
+
+\newpage
+\sect{4 \quad Matching paths to insertion histories}
+The all-zero word corresponds to insertions entirely at the front. For any other history, let $s\ge1$ be the number of front moves before the first split. This split creates a persistent group of size $r_1$ with $1\le r_1\le s$. Call it the oldest group, always excluding the first group from this designation.
+
+Follow the oldest group to the end, recording its size after every update, even if unchanged. We obtain
+\[
+             s\ge r_1\ge r_2\ge\cdots\ge r_h\ge1.
+\]
+All later splits create groups to its left, so it stays last. Erasing its updates and the initial $s$ front moves and split leaves an independent history starting with first group size one. Indeed the first group has just been reset, and (3) never consults the last group in any other move. Let $e_i$ be the number of moves of the smaller history immediately after $r_i$ and before the next update, or through the end for $i=h$. Write $j=\sum e_i$. The full length is $n=s+h+j$.
+
+\key{The bijection.} Set $m=s+h-1$. Take a path with marks at
+\[
+                   z_i=s+i-r_i\qquad(1\le i\le h).                    \tag{6}
+\]
+These are strictly increasing positions from $1$ to $m$. Conversely every such choice yields $r_i=s+i-z_i$ with the required inequalities. Give mark $i$ size $1+e_i$ and use unmarked unit steps elsewhere. Apply the bijection recursively to the smaller history, then Section 3 constructs the full word.
+
+To invert, peel off the path in Section 3. Read $s=m-h+1$ and the $r_i$ from (6). Make $s$ front moves, split to $r_1$, then interleave the successive $e_i$ moves of the reconstructed smaller history with updates to $r_2,\ldots,r_h$. Even when $e_i=0$ this specifies exactly one history. The recursion decreases length. The split and the $h-1$ updates create precisely $h$ nonrecords beyond the smaller history, as in (5). This proves Theorem 1. \fin
+
+\key{Example.} The successive permutations for $31542$ are
+\[
+ \varnothing \longrightarrow 1\longrightarrow 21\longrightarrow132
+             \longrightarrow 2431\longrightarrow31542 .
+\]
+The moves are front, split to one, front, update the last group to one, split to one. Thus $s=1$, $(r_1,r_2)=(1,1)$ and $(e_1,e_2)=(1,1)$. Both positions are marked, of size two. The smaller history is front followed by a split, with word $01$. Starting from $0101$, append $3$, then $5$, then drop the sentinel $5$. The result is $01013$, with three nonzero letters.
+
+\key{Ranking.} At sentinel $b>1$, order the choices of the final letter as $0,1,\ldots,b-1$. Their block sizes are exactly the summands of (4) at $u=1$. The case $b=1$ forces zero. This gives ranking and unranking by comparing words lexicographically from the last letter to the first, using $O(n^2)$ integer operations and storage for the triangle. In this order $01013$ has zero-based rank $26$ among the $43$ words of length five.
+
+\newpage
+\sect{5 \quad The generating function and fixed statistics}
+Put $A(t,u)=\sum_{n\ge0} A_n(u)t^n$. This is a formal power series. By (5), for every $n\ge1$ we have
+\[
+ A_n(u)=\sum_{j=0}^{n-1} A_j(u)\,[x^j]\left(1+\frac{u}{1-x}\right)^{n-j-1}.
+                                                                         \tag{7}
+\]
+An unmarked step contributes $1$, and a marked one contributes $ux^e$ for its excess $e\ge0$. The all-zero word is included at $j=0$.
+
+Sum first over $m=n-j-1$. For each $j$ the sum of the path factors is
+\[
+ \sum_{m\ge0}t^m [x^j]\left(1+\frac{u}{1-x}\right)^m
+       =[x^j]\frac{1-x}{1-(1+u)t-(1-t)x}.
+\]
+Extracting the coefficient and separating $j=0$ gives
+\[
+ A(t,u)=\frac1{1-t}
+  +\frac{ut^2}{(1-t)(1-(1+u)t)}
+       A\left(\frac{t(1-t)}{1-(1+u)t},u\right).                        \tag{8}
+\]
+
+\key{Corollary.} For fixed $k\ge0$, $P_k(n)=[u^k]A_n(u)$ is a polynomial in $n$ of degree $2k$, valid for every integer $n\ge0$. In the basis $\binom ns$ its coefficients $c_{k,s}$ are nonnegative integers. In particular
+\[
+ P_0(n)=1,\quad P_1(n)=\binom n2,\quad
+ P_2(n)=\binom n3+2\binom n4,\quad
+ P_3(n)=\binom n4+6\binom n5+6\binom n6 .
+\]
+
+\key{Proof.} Put $v=ut/(1-t)$. The argument of $A$ on the right of (8) is $t/(1-v)$. For $k\ge1$, extracting $u^k$ gives
+\[
+ \sum_{n\ge0}P_k(n)t^n
+ =\sum_{d=1}^k\left(\frac{t}{1-t}\right)^{d+1}
+       \sum_{j\ge0}P_{k-d}(j)\binom{j+d-1}{d-1}t^j.
+\]
+Inserting the binomial basis expansion for $P_{k-d}$, a term $\binom js$ in the inner sum contributes $\binom{s+d-1}{s}t^s/(1-t)^{s+d}$ by the binomial theorem. Hence
+\[
+ P_k(n)=\sum_{d=1}^k\sum_{s=0}^{2(k-d)}
+     c_{k-d,s}\binom{s+d-1}{s}\binom{n+d-1}{s+2d}.                    \tag{9}
+\]
+Expand the last factor by Vandermonde's identity. The coefficients stay nonnegative, the degree is at most $2k$, and $d=k$, $s=0$ gives a positive leading contribution. \fin
+
+\newpage
+\sect{6 \quad Growth of the weighted count}
+This and the next two sections analyze (7). They are independent of the fixed-statistic calculation. For $u>0$ define $z=z(n,u)>0$ by $z e^{z/2}=n\sqrt u$ when $n>0$. Set
+\[
+ \begin{aligned}
+ H(z,u)&=\frac{z^2}{4u}+\left(\frac1u-\frac14\right)z-\tfrac12\log(z+2),\\
+ G(n,u)&=n\left(\frac z2+\frac{\log u}{2}-1+\frac2z\right)+H(z,u),\\
+ F(n,u)&=\exp G(n,u).
+ \end{aligned}                                                          \tag{10}
+\]
+Use the continuous limit at zero, with $n/z\to1/\sqrt u$.
+
+\key{Theorem 2.} There is a positive continuous function $C(u)$ such that
+\[
+                 A_n(u)\sim C(u)F(n,u)                                 \tag{11}
+\]
+uniformly for $u$ in any compact subinterval of $(0,\infty)$. In particular, with $z_n=z(n,1)$,
+\[
+ \frac{A_n(1)}{A_{n-1}(1)}\sim \frac{n}{z_n},\qquad
+ \log A_n(1)=n(\log n-\log\log n-1-\log 2+o(1)).
+\]
+The constant in (11) is characterized by the convergent quotient. The proof below gives a relative equivalent without requiring its numerical evaluation.
+
+\key{Set-up.} Fix such a compact interval. All bounds below are uniform on it. Suppress $u$ when unambiguous. In (7) put $r=n-j$ and set
+\[
+ W_{n,r}=[x^{n-r}]\left(1+\frac u{1-x}\right)^{r-1},\quad
+ p_{n,r}=W_{n,r}\frac{F(n-r)}{F(n)},\qquad b_n=\frac{A_n}{F(n)} .
+\]
+Use $p_{n,r}=0$ outside $1\le r\le n$. Then $b_n=\sum_r p_{n,r}b_{n-r}$, and $p_{n,1}=0$ for $n\ge2$. For $r\ge2$ in range, the exact coefficient is
+\[
+ W_{n,r}=\ind_{\{r=n\}}+
+       \sum_{h=1}^{r-1}\binom{r-1}{h}u^h\binom{n-r+h-1}{h-1}.          \tag{12}
+\]
+We will show that these normalized weights are close to the law of $2+\Pois(z)$. In particular their row sums differ from one by a summable error. The first assertion will remove possible oscillations, while the second keeps $b_n$ away from both zero and infinity.
+
+For real $x>0$, writing $z=z(x,u)$, the derivatives needed below are
+\[
+ xz'(x)=\frac{2z}{z+2},\qquad
+ \frac{\rd}{\rd x}\big(G(x,u)-H(z,u)\big)=\frac{z+\log u}{2}.
+                                                                         \tag{13}
+\]
+They follow by differentiating the defining scalar equation. In particular $z=2\log n+O(\log\log n)$ for large $n$.
+
+\newpage
+\sect{7 \quad Normalizing the recurrence}
+Let $L=\log n$, $R=\lceil L^2\rceil$ and let $\pi_r$ be the mass at $r$ of $2+\Pois(z)$. We prove
+\[
+ \sum_r p_{n,r}=1+O(L^4/n^2),\qquad
+ \sum_r|p_{n,r}-\pi_r|=O(L^2/n),\qquad
+ \sum_{r>R}p_{n,r}=O_D(n^{-D})                                        \tag{14}
+\]
+for every fixed $D>0$.
+
+\key{Tails.} In (12) the binomial in $n$ is at most $n^{r-2}/(r-2)!$ since $h-1\le r-2\le n$. Thus $W_{n,r}\le (1+u)^{r-1}n^{r-2}/(r-2)!$. By (13), $(z(n)-z(x))/2\le\log(n/x)$ for $x\le n$, and the integral of the latter on $[n-r,n]$ is at most $r$. The difference $H(z(n-r),u)-H(z(n),u)$ is bounded above uniformly, since $H$ increases for all sufficiently large $z$. Consequently $F(n-r)/F(n)\ll(ez/(un))^r$. This bounds $p_{n,r}$ by a constant times $n^{-2}(C_0 L)^r/(r-2)!$ with fixed $C_0$. The tail in (14) follows by the factorial bound $m!\ge(m/e)^m$. The same rapid tail estimate holds for $\pi_r$ times any fixed polynomial in $r$ and $L$.
+
+\key{Central terms.} For $2\le r\le R$ the term $h=r-1$ of (12) is $u^{r-1}\binom{n-2}{r-2}$. Moving down one step from the top multiplies it by $(r-1)(r-2)/(u(n-2))$, taken as zero when $r=2$. Each further ratio is $O(r^2/n)$. Expanding $\prod_{i=2}^{r-1}(1-i/n)$ therefore gives
+\[
+ W_{n,r}=\frac{u^{r-1} n^{r-2}}{(r-2)!}
+ \left(1+\frac{1-r(r-1)/2+(r-1)(r-2)/u}{n}+O(r^4/n^2)\right).
+\]
+Put $D_z=2zH_z/(z+2)$, where $H_z$ denotes the partial derivative. Taylor expansion of (13) gives
+\[
+ G(n-r)-G(n)=r\log\frac{z}{un}
+          +\frac{r^2 z/(2(z+2))-rD_z}{n}
+          +O\left(\frac{r^3+r^2 L}{n^2}\right).
+\]
+Indeed $(G-H)'''=O(n^{-2})$ and $\rd^2H/\rd n^2=O(L/n^2)$ throughout the interval. Since $z^2e^z=un^2$, exponentiating and multiplying gives
+\[
+ \begin{aligned}
+ \frac{p_{n,r}}{\pi_r}&=1+\frac{Q(r)}n+O\left(\frac{(r+L)^4}{n^2}\right),\\
+ Q(r)&=1-\frac{r(r-1)}2+\frac{(r-1)(r-2)}u+\frac{r^2z}{2(z+2)}-rD_z .
+ \end{aligned}
+\]
+For $r\sim\pi$, $\EE r=z+2$ and $\EE r^2=(z+2)^2+z$. Substitution of $H_z=z/(2u)+1/u-1/4-1/(2(z+2))$ gives
+\[
+ \EE Q(r)=\frac{z(z+2)}u-z+\frac{z^2}{2(z+2)}-2zH_z=0 .
+\]
+Averaging the remainders using $\EE(r+L)^k=O_k(L^k)$ and the tail estimates proves (14).
+
+\newpage
+\sect{8 \quad Why the normalized count converges}
+\key{Bounds.} Let $\eta_n=|\sum_r p_{n,r}-1|$. For sufficiently large $n$ the new term $b_n$ is at least $1-\eta_n$ times the previous minimum and at most $1+\eta_n$ times the previous maximum. Since $\sum\eta_n$ is uniformly bounded with summable majorant by (14), and each finite initial segment consists of continuous positive functions, there are constants $0<c<C_1$ such that $c\le b_n\le C_1$ for all $n,u$ under consideration.
+
+\key{Small oscillation on short windows.} With $L,R$ as above we claim
+\[
+                \max_{0\le d\le2R}|b_{n-d}-b_n|=o(1).                \tag{15}
+\]
+Set $s=\lceil L^6\rceil$ and extend $b_j$ by zero for $j<0$. Throughout the window $n-(s+2)R\le k\le n$, (13) gives $|z(k)-z(n)|=O(L^8/n)$. Two Poisson laws with parameters differing by $v\ge0$ can be coupled by adding an independent $\Pois(v)$ to the smaller one. Thus their total variation distance is at most $v$.
+
+Use (14) at $k$ and replace its row by the fixed law $\pi$ at $n$. The error in computing $b_k$ is $O(L^8/n)$ by boundedness. We may truncate this law at $R$ with negligible additional error. The resulting operator has norm at most one in the supremum norm. From each $n-d$, $0\le d\le2R$, the first $s$ truncated steps remain in the window. Iterate and restore the tails, which cost at most $C_1s\,\PP_\pi(r>R)$. This yields
+\[
+     b_{n-d}=\EE b_{n-d-2s-Y}+O(L^{14}/n),\qquad Y\sim\Pois(sz).
+\]
+The total variation distance of $Y$ from $Y+1$ is its largest mass, by unimodality and telescoping. That mass is $O((sz)^{-1/2})$ by Stirling's formula. A shift by $d$ thus changes the expectation by $O(d/\sqrt{sz})=o(1)$, proving (15).
+
+\key{From local to global.} Fix a large $n$ and put $E_j=|b_j-b_n|$. For $m>n$ retain only $r\le R_m=\lceil(\log m)^2\rceil$. All predecessor indices then lie in $[n-2R,m-1]$, since $x-(\log x)^2$ eventually increases. Taking the difference from $b_n$ in the recurrence and using $E_j\le2C_1$ gives
+\[
+ E_m\le\max_{n-2R\le j<m} E_j+3C_1\eta_m
+                      +2C_1\sum_{r>R_m}p_{m,r}.
+\]
+The last two terms have a uniformly summable majorant by (14). The starting maximum tends uniformly to zero by (15). Induction gives $\sup_{m>n}E_m=o(1)$, so $b_n$ has a uniform limit, continuous and positive by the bounds above. Finally (13) gives $F(n,1)/F(n-1,1)\sim e^{z_n/2}=n/z_n$. The log estimate follows from $z_n/2=\log n-\log z_n$. This proves Theorem 2. \fin
+
+\newpage
+\sect{9 \quad The number of records}
+Choose $\pi$ uniformly in $\mathcal P_n$ and let $R_n=n-\NR(\pi)$. Equivalently $R_n$ counts zeros in a uniform word of $\mathcal W_n$. Write $z_n e^{z_n/2}=n$ and set
+\[
+                  \mu_n=n/z_n,\qquad \sigma_n^2=\frac{n}{z_n(z_n+2)} .
+\]
+\key{Theorem 3.} As $n\to\infty$,
+\[
+ \frac{R_n-\mu_n}{\sigma_n}\ \xrightarrow{\ \mathrm{law}\ }\ \mathcal N(0,1),
+ \qquad \EE R_n=\mu_n+o(\sigma_n),\qquad
+ \operatorname{Var} R_n\sim\sigma_n^2 .                              \tag{16}
+\]
+\key{Proof.} For a real parameter $v$ near zero set $u=e^v$ and $z=z(n,e^v)$. Then $\partial_v z=z/(z+2)$. Let
+\[
+ J(v)=n\left(\frac z2+\frac v2-1+\frac2z\right).
+\]
+Direct differentiation gives
+\[
+ J'(v)=n(1-1/z),\qquad J''(v)=\frac{n}{z(z+2)},\qquad J'''(v)=O(n).
+\]
+Fix $t\in\RR$ and take $v=-t/\sigma_n=O_t((\log n)/\sqrt n)$. The log moment generating function of the standardized variable is
+\[
+ \frac{t(n-\mu_n)}{\sigma_n}+\log A_n(e^v)-\log A_n(1).
+\]
+By uniformity in (11) and continuity of $C$, the change in the log prefactor is $o(1)$. The change in $H$ is $O(|v|(\log n)^2)=o(1)$ by (10). Thus the log difference of counts equals $J(v)-J(0)+o(1)$. The linear term cancels, the quadratic term is $t^2/2$, and $n|v|^3=o(1)$. Convergence of the moment generating functions gives the normal limit [4]. Bounded exponential moments at $t=\pm1$ also imply uniform integrability of the first two powers, giving the assertions about moments. \fin
+
+\key{An exact small distribution.} At $n=10$ the counts by number of records are
+\input{distribution.tex}
+The sum is $36\,714$. The sole permutation with ten records is increasing. The only one with one record starts with the maximum and must then decrease, since any later ascent would violate the witness condition.
+
+\key{Scale.} The center in (16) is asymptotic to $n/(2\log n)$. Retaining the implicit $z_n$ is important in the centering, because the next logarithmic correction to $n/(2\log n)$ is large on the scale $\sigma_n$.
+
+\newpage
+\sect{10 \quad Computation and checks}
+\key{Exact computation.} The row update (4) uses a running prefix sum and the previous row. Counting through $n$ therefore needs $O(n^2)$ integer operations and $O(n)$ integer slots for a fixed positive integer weight. The inverse maps in \texttt{code/bijection.py} work with a stack of shorter histories and paths. Computing active groups by one prefix scan and one backward scan at each length keeps the total work quadratic. The maps use no table of precomputed permutations.
+
+The script \texttt{tests/exhaustive.py} enumerates all permutations and independently checks every $312$ for the two witnesses in Section 1. It also enumerates every word satisfying the coordinate bounds and tests Callan's conditions directly. Through $n=10$, all object sets, insertion tests, statistic counts and inverse maps agree. At $n=10$ there are $10!$ candidates of each kind.
+
+The separate script \texttt{tests/check.py} compares (4) with the original recurrence for $0\le n\le250$ and with the direct sum (7) through $120$. It checks the first 25 entries of A137550 [1], starting at zero, and verifies
+\[
+ A_{24}(1)=2\,100\,678\,197\,412\,864,\qquad
+ A_{25}(1)=15\,412\,129\,725\,384\,549 .
+\]
+It also checks (9) through $k=25$, verifies every rank through length nine, and samples round trips through length 250.
+
+\key{A numerical illustration of (11).} With $F$ normalized exactly as in (10), the following values use the exact counts and floating-point evaluation of the ratios.
+\input{growth.tex}
+The first ratio has a positive limit $C(1)$ and the second tends to one. These samples give no certified numerical enclosure for $C(1)$. Source, tests, tables and reproduction instructions are available at \Repo.
+
+\input{refs.tex}
+\end{document}
