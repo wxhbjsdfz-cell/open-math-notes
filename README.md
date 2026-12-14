@@ -10,6 +10,22 @@
 | [本原勾股数组树](OPG-Pythagorean/) · [原题](https://www.openproblemgarden.org/op/primitive_pythagorean_n_tuple_tree) | 给出任意长度的有限整数矩阵构造，可按节点选择矩阵。证明所需跨轨道边数的精确下界，并处理无条件分支的限制。 | [中文](OPG-Pythagorean/output/pdf/trees-zh.pdf) · [English](OPG-Pythagorean/output/pdf/trees.pdf) · [五元组 Lean](OPG-Pythagorean/formal/) · [生成树](OPG-Pythagorean/code/tree.py) · [证书](OPG-Pythagorean/results/) |
 | [四元组定位](INTEGERS-A73-P2/) · [原题 2](https://math.colgate.edu/~integers/u73/u73.pdf#page=23) | 恢复原树的有序代表元和唯一路径。压缩定位与解码只需 $O(1+\log h)$ 次整数运算。给出每层宽度、最高点与最低点，以及编号和逆查算法。 | [中文](INTEGERS-A73-P2/output/pdf/address-zh.pdf) · [English](INTEGERS-A73-P2/output/pdf/address.pdf) · [Lean](INTEGERS-A73-P2/formal/) · [定位程序](INTEGERS-A73-P2/code/address.py) · [表格](INTEGERS-A73-P2/results/) |
 
+## 一条命令复现 · Reproduce the checks
+
+在仓库根目录使用 Python 3.10 或以上版本。默认运行五题的基础检验，无需安装第三方 Python 包，也不下载数据。
+
+```sh
+python3 verify.py
+```
+
+若要复算到第 $10^8$ 项的选定排名、穷举长度 10 的排列和词、检查全部 26 组矩阵证书，并重新编译和重放四组 Lean 证明，使用以下命令。完整检查耗时较长。`--lean` 需要 POSIX shell 和 Lean 4.33.1，去掉该选项即可只做计算检验。
+
+```sh
+python3 verify.py --full --lean
+```
+
+[verify.py](verify.py) runs the per-problem checks and stops on a nonzero status. Use `--full` for the larger Python tests and `--lean` for compilation and fresh kernel replay. To compare with the original OEIS files as well, add `--oeis DIR` pointing to a directory with [b342729.txt](https://oeis.org/A342729/b342729.txt), [b129912.txt](https://oeis.org/A129912/b129912.txt), [b025487.txt](https://oeis.org/A025487/b025487.txt), [b363457.txt](https://oeis.org/A363457/b363457.txt) and [b137550.txt](https://oeis.org/A137550/b137550.txt). These five reference files contained 40,026 data rows when checked. A later revision of a reference file can change its digest.
+
 ## Reading the results
 
 Each folder contains a standalone preprint in Chinese and English, editable TeX, reproducible code, and a verification note. Lean 4 proofs cover the density in A342729, both counting conjectures in MO-516096, two quintuple descent theorems in OPG-Pythagorean, and the locator, height extrema, count formulas and jump lemmas in INTEGERS-A73-P2. Computational checks are distinguished from proofs. The original questions and tables are credited to their sources.
